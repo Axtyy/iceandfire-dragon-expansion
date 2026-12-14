@@ -203,7 +203,57 @@ public final class DevAutoShot {
         SHOTS.add(new Shot("end", () -> onServer(s -> clearStage()), 5));
     }
 
+    /** Camera straight above the subject, looking down, with its head toward the top of the picture. */
+    private static void overhead(ServerPlayer player, ServerLevel level, net.minecraft.world.entity.Entity subject, double height) {
+        player.teleportTo(level, subject.getX(), subject.getY() + height, subject.getZ(), subject.getYRot(), 89.9F);
+    }
+
+    /** Twinfang from every side: -Pautoshot=twinfang. */
+    private static void planTwinfang() {
+        SHOTS.add(SHOTS.size(), new Shot("studio", () -> onServer(s -> {
+            ServerLevel level = s.overworld();
+            for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) level.getChunk(cx, cz);
+            buildStudio(level);
+            level.setDayTime(6000);
+            player(s).setGameMode(GameType.SPECTATOR);
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF));
+            player(s).teleportTo(level, 0, STUDIO.getY() + 10, 30, 180.0F, 15.0F);
+        }), 160));
+        record View(String name, boolean hover, double angle, double dist, double height, double look, boolean top) {
+        }
+        View[] views = {
+            new View("twinfang_side", false, -90, 2.5, 0.55, 0.4, false),
+            new View("twinfang_top", false, 0, 0, 3.4, 0, true),
+            new View("twinfang_front", false, 0, 2.2, 0.6, 0.45, false),
+            new View("twinfang_side_fire", false, 90, 2.5, 0.55, 0.4, false),
+            new View("twinfang_high", false, -30, 2.0, 2.0, 0.3, false),
+        };
+        for (View v : views) {
+            SHOTS.add(new Shot(v.name(), () -> onServer(s -> {
+                ServerLevel level = s.overworld();
+                clearStage();
+                var dragon = (com.github.alexthe666.iceandfire.entity.EntityDragonBase) pose(level, DragonElement.TWINFANG, 0.5, 0.5, 180.0F, 80);
+                double k = scale(dragon);
+                if (v.hover()) {
+                    dragon.setHovering(true);
+                    dragon.setNoGravity(true);
+                    dragon.moveTo(dragon.getX(), dragon.getY() + k * 0.8, dragon.getZ(), 180.0F, 0);
+                }
+                if (v.top()) {
+                    overhead(player(s), level, dragon, k * v.height());
+                } else {
+                    frame(player(s), level, dragon, 3 + k * v.dist(), v.angle(), k * v.height(), k * v.look());
+                }
+            }), 80));
+        }
+        SHOTS.add(new Shot("end", () -> onServer(s -> clearStage()), 5));
+    }
+
     private static void plan() {
+        if (MODE.equals("twinfang")) {
+            planTwinfang();
+            return;
+        }
         if (MODE.equals("showcase")) {
             planShowcase();
             return;
