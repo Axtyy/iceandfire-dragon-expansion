@@ -24,6 +24,31 @@ public class AurumDragon extends FireFamilyDragon {
         super(type, level, DragonElement.AURUM);
     }
 
+    /** A visitor who sneaks, or who brings gold, does not wake a sleeping Aurum. */
+    public static boolean isRespectfulVisitor(Player player) {
+        return player.isShiftKeyDown() || player.getMainHandItem().is(Items.GOLD_BLOCK) || player.getOffhandItem().is(Items.GOLD_BLOCK);
+    }
+
+    @Override
+    public void updateCheckPlayer() {
+        if (!this.isTame() && this.isSleeping()) {
+            Player near = this.level().getNearestPlayer(this, this.getBoundingBox().getSize() * 3.0);
+            if (near != null && isRespectfulVisitor(near)) {
+                return;
+            }
+        }
+        super.updateCheckPlayer();
+    }
+
+    /** A wild Aurum in its dark lair settles back to sleep at any hour once it calms down. */
+    @Override
+    public boolean isTimeToWake() {
+        if (!this.isTame() && !this.level().canSeeSky(this.blockPosition().above((int) this.getBbHeight()))) {
+            return false;
+        }
+        return super.isTimeToWake();
+    }
+
     @NotNull
     @Override
     public InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {

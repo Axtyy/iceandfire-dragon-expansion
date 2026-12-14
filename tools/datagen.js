@@ -79,7 +79,7 @@ const lang = {
   'item.iafexpansion.gravebone_blade.desc': 'Freezes targets. Whatever it slays rises again as the Dread.',
   'item.iafexpansion.dread_horn': 'Dread Horn',
   'item.iafexpansion.dread_horn.desc': 'Blow it at night to call Black Frost and the Dread Queen.',
-  'message.iafexpansion.aurum_awake': 'The Aurum dragon is awake. Offer gold while it sleeps.',
+  'message.iafexpansion.aurum_awake': 'The Aurum dragon is awake. Back away until it settles back to sleep, then sneak up to it with a gold block.',
   'message.iafexpansion.aurum_gift': 'The Aurum dragon stirs and accepts your gift...',
   'message.iafexpansion.aurum_tamed': 'The Aurum dragon has accepted you as its keeper!',
   'message.iafexpansion.dread_horn_day': 'The horn is silent. Black Frost only answers at night.',

@@ -401,6 +401,35 @@ public class ExpansionGameTests {
         helper.succeed();
     }
 
+    /** Aurum taming: sneaking or carrying gold does not wake it, and a wild one sleeps in its dark lair at any hour. */
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void aurumCanBeApproached(GameTestHelper helper) {
+        Player visitor = helper.makeMockPlayer();
+        visitor.setShiftKeyDown(false);
+        visitor.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        helper.assertFalse(com.iafexpansion.entity.AurumDragon.isRespectfulVisitor(visitor), "an ordinary visitor should wake it");
+        visitor.setShiftKeyDown(true);
+        helper.assertTrue(com.iafexpansion.entity.AurumDragon.isRespectfulVisitor(visitor), "a sneaking visitor should not wake it");
+        visitor.setShiftKeyDown(false);
+        visitor.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new ItemStack(Items.GOLD_BLOCK));
+        helper.assertTrue(com.iafexpansion.entity.AurumDragon.isRespectfulVisitor(visitor), "a visitor holding gold should not wake it");
+
+        // A wild Aurum under a roof is always ready to sleep.
+        ServerLevel level = helper.getLevel();
+        BlockPos floor = new BlockPos(8, 2, 8);
+        for (BlockPos p : BlockPos.betweenClosed(floor.offset(-4, 8, -4), floor.offset(4, 8, 4))) {
+            helper.setBlock(p, Blocks.STONE);
+        }
+        EntityDragonBase aurum = ModEntities.dragon(DragonElement.AURUM).create(level);
+        BlockPos abs = helper.absolutePos(floor);
+        aurum.moveTo(abs.getX() + 0.5, abs.getY(), abs.getZ() + 0.5, 0, 0);
+        aurum.growDragon(20);
+        level.addFreshEntity(aurum);
+        helper.assertFalse(aurum.isTimeToWake(), "a wild Aurum in a dark lair should want to sleep");
+        aurum.discard();
+        helper.succeed();
+    }
+
     /** A roost generates with converted terrain and a resident dragon of the right element. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void roostGenerates(GameTestHelper helper) {

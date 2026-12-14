@@ -26,7 +26,7 @@ module.exports = function addGuide(lang, ELEMENTS) {
     'jei.iafexpansion.forge_use': 'Elemental Dragonforge: put %1$s Blood and an iron ingot inside, then have a %1$s breathe on the forge. Crafted from deepslate bricks, dragonbones and the dragon\'s heart.',
     'jei.iafexpansion.forge_category': 'Elemental Dragonforge',
     'jei.iafexpansion.forge_breath': 'Needs a %s breathing on it',
-    'jei.iafexpansion.aurum_tame': 'Aurum dragons never hatch from eggs. Find one asleep in its lair and give it gold blocks (right-click): each block has a 1 in 12 chance to tame it.',
+    'jei.iafexpansion.aurum_tame': 'Aurum dragons never hatch from eggs. Find one asleep in its lair, sneak up to it (or hold a gold block, which also keeps it asleep), and right-click it with gold blocks: each has a 1 in 12 chance to tame it. If it wakes, back off and it will settle back to sleep in its lair.',
     'jei.iafexpansion.dread_horn': 'Blow it at night to summon Black Frost, a boss dragon ridden by the Dread Queen. Black Frost freezes its targets and whatever it kills rises as a Dread mob. Consumed on use.',
     'jei.iafexpansion.black_frost_drop': 'Dropped by Black Frost when its body is harvested.',
   });
