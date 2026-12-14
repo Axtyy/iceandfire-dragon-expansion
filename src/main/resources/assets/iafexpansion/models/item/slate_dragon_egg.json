@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "iafexpansion:item/slate_dragon_egg"
+  }
+}

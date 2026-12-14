@@ -1,0 +1,239 @@
+// Generates the addon's JSON resources (lang, models, blockstates, loot, recipes, tags, damage types, worldgen).
+// Usage: node tools/datagen.js   (run from the addon folder)
+const fs = require('fs');
+const path = require('path');
+
+const MOD = 'iafexpansion';
+const RES = path.join(__dirname, '..', 'src', 'main', 'resources');
+const ASSETS = path.join(RES, 'assets', MOD);
+const DATA = path.join(RES, 'data');
+
+// Mirrors DragonElement.java
+const ELEMENTS = [
+  { id: 'blossom', name: 'Blossom', family: 'fire', hatch: true, colors: ['rose', 'coral', 'lilac', 'pearl'],
+    hatchHint: 'Hatches surrounded by flowers', sword: 'Charms monsters, extra damage to the undead',
+    steelArmor: 'Full set: Regeneration', scaleArmor: 'Full set: resists Blossom breath',
+    biomes: ['minecraft:cherry_grove', 'minecraft:flower_forest', 'minecraft:meadow'] },
+  { id: 'tide', name: 'Tide', family: 'ice', hatch: true, colors: ['abyssal', 'kelp', 'reef', 'brine'],
+    hatchHint: 'Hatches underwater', sword: 'Soaks targets: slowed, and double damage from lightning',
+    steelArmor: 'Full set: Water Breathing and Dolphin\'s Grace', scaleArmor: 'Full set: resists Tide breath',
+    biomes: ['minecraft:beach', 'minecraft:stony_shore'] },
+  { id: 'dune', name: 'Dune', family: 'fire', hatch: true, colors: ['ochre', 'umber', 'dunegold', 'rust'],
+    hatchHint: 'Hatches on sand under the open sky by day', sword: 'Blinds and slows targets',
+    steelArmor: 'Full set: Speed on sand', scaleArmor: 'Full set: resists Dune breath',
+    biomes: ['minecraft:desert', 'minecraft:badlands', 'minecraft:wooded_badlands', 'minecraft:eroded_badlands'] },
+  { id: 'cinder', name: 'Cinder', family: 'fire', hatch: true, colors: ['crimson', 'warped', 'basalt', 'obsidian'],
+    hatchHint: 'Hatches in lava or on magma', sword: 'Sets targets ablaze',
+    steelArmor: 'Full set: Fire Resistance', scaleArmor: 'Full set: resists Cinder breath',
+    biomes: '#minecraft:is_nether' },
+  { id: 'echo', name: 'Echo', family: 'lightning', hatch: true, colors: ['sculk', 'shrieker', 'hollow', 'ash'],
+    hatchHint: 'Hatches on sculk, in the dark', sword: 'Engulfs targets in Darkness',
+    steelArmor: 'Full set: immune to Darkness', scaleArmor: 'Full set: resists Echo breath',
+    biomes: ['minecraft:deep_dark'] },
+  { id: 'tempest', name: 'Tempest', family: 'lightning', hatch: true, colors: ['slate', 'dawn', 'dusk', 'cloud'],
+    hatchHint: 'Hatches above height 150 under the open sky', sword: 'Hurls targets into the air',
+    steelArmor: 'Full set: Jump Boost, glide while sneaking', scaleArmor: 'Full set: resists Tempest breath',
+    biomes: ['minecraft:jagged_peaks', 'minecraft:frozen_peaks', 'minecraft:stony_peaks', 'minecraft:windswept_hills'] },
+  { id: 'eclipse', name: 'Eclipse', family: 'lightning', hatch: true, colors: ['umbra', 'moonlit', 'nightshade', 'starless'],
+    hatchHint: 'Hatches in near-total darkness', sword: 'Darkness and Weakness',
+    steelArmor: 'Full set: Night Vision, invisible when sneaking in the dark', scaleArmor: 'Full set: resists Eclipse breath',
+    biomes: ['minecraft:dark_forest', 'minecraft:old_growth_spruce_taiga'] },
+  { id: 'aurum', name: 'Aurum', family: 'fire', hatch: false, colors: ['gilded'],
+    scaleArmor: 'Full set: Luck. Resists Aurum breath', biomes: '#minecraft:is_overworld' },
+  { id: 'black_frost', name: 'Black Frost', family: 'ice', hatch: false, colors: [] },
+];
+const FAMILY_SRC = { fire: 'red', ice: 'blue', lightning: 'electric' };
+const FAMILY_FLESH = { fire: 'fire_dragon_flesh', ice: 'ice_dragon_flesh', lightning: 'lightning_dragon_flesh' };
+const TOOLS = ['sword', 'pickaxe', 'axe', 'shovel', 'hoe'];
+const ARMOR = ['helmet', 'chestplate', 'leggings', 'boots'];
+
+let files = 0;
+function write(file, obj) {
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(file, typeof obj === 'string' ? obj : JSON.stringify(obj, null, 2) + '\n');
+  files++;
+}
+const title = s => s.split('_').map(w => w[0].toUpperCase() + w.slice(1)).join(' ');
+const entityId = e => e.id === 'black_frost' ? 'black_frost' : `${e.id}_dragon`;
+const hasSteel = e => e.hatch;
+const hasScaleArmor = e => e.id !== 'black_frost';
+const colorName = c => c === 'dunegold' ? 'Dune Gold' : title(c);
+
+const lang = {
+  'itemGroup.iafexpansion': 'Ice and Fire: Dragon Expansion',
+  'entity.iafexpansion.element_egg': 'Dragon Egg',
+  'entity.iafexpansion.element_charge': 'Dragon Charge',
+  'entity.iafexpansion.gold_statue': 'Gold Statue',
+  'entity.iafexpansion.dread_queen': 'Dread Queen',
+  'effect.iafexpansion.soaked': 'Soaked',
+  'effect.iafexpansion.charmed': 'Charmed',
+  'item.iafexpansion.black_frost_heart': 'Heart of Black Frost',
+  'item.iafexpansion.black_frost_scales': 'Black Frost Scales',
+  'item.iafexpansion.gravebone': 'Gravebone',
+  'item.iafexpansion.gravebone_blade': 'Gravebone Blade',
+  'item.iafexpansion.gravebone_blade.desc': 'Freezes targets. Whatever it slays rises again as the Dread.',
+  'item.iafexpansion.dread_horn': 'Dread Horn',
+  'item.iafexpansion.dread_horn.desc': 'Blow it at night to call Black Frost and the Dread Queen.',
+  'message.iafexpansion.aurum_awake': 'The Aurum dragon is awake. Offer gold while it sleeps.',
+  'message.iafexpansion.aurum_gift': 'The Aurum dragon stirs and accepts your gift...',
+  'message.iafexpansion.aurum_tamed': 'The Aurum dragon has accepted you as its keeper!',
+  'message.iafexpansion.dread_horn_day': 'The horn is silent. Black Frost only answers at night.',
+  'message.iafexpansion.black_frost_summoned': 'The sky freezes over. Black Frost and the Dread Queen answer the horn!',
+  'gui.iafexpansion.forge_needs_breath': 'Needs dragon breath',
+};
+
+const item = (id, model) => write(path.join(ASSETS, 'models', 'item', `${id}.json`), model);
+const generated = (id, tex = id) => item(id, { parent: 'minecraft:item/generated', textures: { layer0: `${MOD}:item/${tex}` } });
+const shaped = (id, pattern, key, count = 1) => write(path.join(DATA, MOD, 'recipes', `${id}.json`),
+  { type: 'minecraft:crafting_shaped', pattern, key, result: { item: `${MOD}:${id}`, count } });
+const lootPool = (entries, rolls = 1) => ({ rolls, entries });
+const customized = (name, weight) => ({ type: 'minecraft:item', name, weight,
+  functions: [{ function: 'minecraft:set_count', count: { min: 1, max: 1 } }, { function: 'iceandfire:customize_to_dragon' }] });
+
+const pickaxeBlocks = [], diamondBlocks = [];
+
+for (const e of ELEMENTS) {
+  const eid = entityId(e);
+  lang[`entity.${MOD}.${eid}`] = e.id === 'black_frost' ? 'Black Frost' : `${e.name} Dragon`;
+  lang[`item.${MOD}.${e.id}_dragon_spawn_egg`] = `${e.id === 'black_frost' ? 'Black Frost' : e.name + ' Dragon'} Spawn Egg`;
+  item(`${e.id}_dragon_spawn_egg`, { parent: 'minecraft:item/template_spawn_egg' });
+  lang[`death.attack.${MOD}.${e.id}_breath`] = `%1$s was engulfed by ${e.id === 'black_frost' ? 'Black Frost' : 'a ' + e.name + ' dragon'}'s breath`;
+  lang[`death.attack.${MOD}.${e.id}_breath.player`] = `%1$s was engulfed by %2$s's ${e.name.toLowerCase()} breath`;
+  write(path.join(DATA, MOD, 'damage_type', `${e.id}_breath.json`), { message_id: `${MOD}.${e.id}_breath`, scaling: 'when_caused_by_living_non_player', exhaustion: 0.1 });
+
+  if (e.id === 'black_frost') {
+    for (const g of ['male', 'female', 'skeleton']) {
+      write(path.join(DATA, MOD, 'loot_tables', 'entities', 'dragon', `black_frost_${g}.json`), { type: 'minecraft:entity', pools: [
+        lootPool([{ type: 'minecraft:item', name: `${MOD}:black_frost_scales`, functions: [{ function: 'minecraft:set_count', count: { min: 2, max: 5 } }] }]),
+        lootPool([{ type: 'minecraft:item', name: `${MOD}:gravebone`, functions: [{ function: 'minecraft:set_count', count: { min: 1, max: 3 } }] }]),
+      ] });
+    }
+    continue;
+  }
+
+  // per-color items
+  for (const c of e.colors) {
+    lang[`dragon.${MOD}.${c}`] = colorName(c);
+    lang[`item.${MOD}.${c}_dragon_scales`] = `${colorName(c)} Dragon Scales`;
+    generated(`${c}_dragon_scales`);
+    if (e.hatch) {
+      lang[`item.${MOD}.${c}_dragon_egg`] = `${colorName(c)} Dragon Egg`;
+      generated(`${c}_dragon_egg`);
+    }
+  }
+  if (e.hatch) {
+    lang[`item.${MOD}.dragon_egg.hatch.${e.id}`] = e.hatchHint;
+  }
+  for (const part of ['blood', 'heart', 'flesh']) {
+    lang[`item.${MOD}.${e.id}_dragon_${part}`] = `${e.name} Dragon ${title(part)}`;
+    generated(`${e.id}_dragon_${part}`);
+  }
+  write(path.join(DATA, MOD, 'tags', 'items', `${e.id}_dragon_scales.json`), { values: e.colors.map(c => `${MOD}:${c}_dragon_scales`) });
+
+  // loot tables in Ice and Fire's format: customize_to_dragon swaps the placeholder items for this dragon's own.
+  const src = FAMILY_SRC[e.family];
+  const scaleItem = `iceandfire:dragonscales_${src}`;
+  const fleshItem = `iceandfire:${FAMILY_FLESH[e.family]}`;
+  const lootDir = path.join(DATA, MOD, 'loot_tables', 'entities', 'dragon');
+  write(path.join(lootDir, `${eid}_male.json`), { type: 'minecraft:entity', pools: [lootPool([customized(scaleItem, 60), customized(fleshItem, 40)])] });
+  write(path.join(lootDir, `${eid}_female.json`), { type: 'minecraft:entity', pools: [lootPool([customized(scaleItem, 60), customized(fleshItem, 40)]
+    .concat(e.hatch ? [customized(`iceandfire:dragonegg_${src}`, 2)] : []))] });
+  write(path.join(lootDir, `${eid}_skeleton.json`), { type: 'minecraft:entity', pools: [lootPool([customized('iceandfire:dragonbone', 1)])] });
+
+  // scale armor
+  if (hasScaleArmor(e)) {
+    const patterns = { helmet: ['SSS', 'S S'], chestplate: ['S S', 'SSS', 'SSS'], leggings: ['SSS', 'S S', 'S S'], boots: ['S S', 'S S'] };
+    for (const a of ARMOR) {
+      const id = `${e.id}_scale_${a}`;
+      lang[`item.${MOD}.${id}`] = `${e.name} Dragon Scale ${title(a)}`;
+      generated(id);
+      shaped(id, patterns[a], { S: { tag: `${MOD}:${e.id}_dragon_scales` } });
+    }
+    lang[`item.${MOD}.scale_armor.desc.${e.id}`] = e.scaleArmor;
+  }
+
+  // dragonsteel, tools, armor and the forge
+  if (hasSteel(e)) {
+    const ingot = `${MOD}:${e.id}_dragonsteel_ingot`;
+    lang[`item.${MOD}.${e.id}_dragonsteel_ingot`] = `${e.name} Dragonsteel Ingot`;
+    generated(`${e.id}_dragonsteel_ingot`);
+    const toolPatterns = { sword: [' I ', ' I ', ' S '], pickaxe: ['III', ' S ', ' S '], axe: ['II ', 'IS ', ' S '], shovel: [' I ', ' S ', ' S '], hoe: ['II ', ' S ', ' S '] };
+    for (const t of TOOLS) {
+      const id = `${e.id}_dragonsteel_${t}`;
+      lang[`item.${MOD}.${id}`] = `${e.name} Dragonsteel ${title(t)}`;
+      item(id, { parent: `iceandfire:item/dragonsteel_${e.family}_${t}`, textures: { layer0: `${MOD}:item/${id}` } });
+      shaped(id, toolPatterns[t], { I: { item: ingot }, S: { item: 'minecraft:stick' } });
+    }
+    lang[`item.${MOD}.dragonsteel_sword.desc.${e.id}`] = e.sword;
+    const armorPatterns = { helmet: ['III', 'I I'], chestplate: ['I I', 'III', 'III'], leggings: ['III', 'I I', 'I I'], boots: ['I I', 'I I'] };
+    for (const a of ARMOR) {
+      const id = `${e.id}_dragonsteel_${a}`;
+      lang[`item.${MOD}.${id}`] = `${e.name} Dragonsteel ${title(a)}`;
+      generated(id);
+      shaped(id, armorPatterns[a], { I: { item: ingot } });
+    }
+    lang[`item.${MOD}.dragonsteel_armor.desc.${e.id}`] = e.steelArmor;
+
+    const forge = `${e.id}_dragonforge`;
+    lang[`block.${MOD}.${forge}`] = `${e.name} Dragonforge`;
+    write(path.join(ASSETS, 'models', 'block', `${forge}.json`), { parent: 'minecraft:block/orientable',
+      textures: { top: `${MOD}:block/${e.id}_dragonforge_brick`, side: `${MOD}:block/${e.id}_dragonforge_brick`, front: `${MOD}:block/${e.id}_dragonforge_core_disabled` } });
+    write(path.join(ASSETS, 'models', 'block', `${forge}_lit.json`), { parent: 'minecraft:block/orientable',
+      textures: { top: `${MOD}:block/${e.id}_dragonforge_brick`, side: `${MOD}:block/${e.id}_dragonforge_brick`, front: `${MOD}:block/${e.id}_dragonforge_core` } });
+    const variants = {};
+    for (const [facing, rot] of [['north', 0], ['east', 90], ['south', 180], ['west', 270]]) {
+      for (const lit of [false, true]) {
+        variants[`facing=${facing},lit=${lit}`] = Object.assign({ model: `${MOD}:block/${forge}${lit ? '_lit' : ''}` }, rot ? { y: rot } : {});
+      }
+    }
+    write(path.join(ASSETS, 'blockstates', `${forge}.json`), { variants });
+    item(forge, { parent: `${MOD}:block/${forge}` });
+    write(path.join(DATA, MOD, 'loot_tables', 'blocks', `${forge}.json`), { type: 'minecraft:block', pools: [{ rolls: 1, entries: [{ type: 'minecraft:item', name: `${MOD}:${forge}` }], conditions: [{ condition: 'minecraft:survives_explosion' }] }] });
+    shaped(forge, ['BDB', 'DHD', 'BDB'], { B: { item: 'minecraft:deepslate_bricks' }, D: { item: 'iceandfire:dragonbone' }, H: { item: `${MOD}:${e.id}_dragon_heart` } });
+    pickaxeBlocks.push(`${MOD}:${forge}`);
+    diamondBlocks.push(`${MOD}:${forge}`);
+  }
+
+  // world generation
+  const underground = e.id === 'echo' || e.id === 'aurum';
+  const nether = e.id === 'cinder';
+  write(path.join(DATA, MOD, 'worldgen', 'configured_feature', `${e.id}_roost.json`), { type: `${MOD}:${e.id}_roost`, config: {} });
+  const placement = [];
+  if (underground) {
+    const [min, max] = e.id === 'echo' ? [-50, -12] : [-40, 30];
+    placement.push({ type: 'minecraft:in_square' });
+    placement.push({ type: 'minecraft:height_range', height: { type: 'minecraft:uniform', min_inclusive: { absolute: min }, max_inclusive: { absolute: max } } });
+  } else if (nether) {
+    placement.push({ type: 'minecraft:in_square' });
+    placement.push({ type: 'minecraft:height_range', height: { type: 'minecraft:uniform', min_inclusive: { absolute: 40 }, max_inclusive: { absolute: 90 } } });
+  } else {
+    placement.push({ type: 'minecraft:heightmap', heightmap: 'WORLD_SURFACE_WG' });
+  }
+  placement.push({ type: 'minecraft:biome' });
+  write(path.join(DATA, MOD, 'worldgen', 'placed_feature', `${e.id}_roost.json`), { feature: `${MOD}:${e.id}_roost`, placement });
+  write(path.join(DATA, MOD, 'forge', 'biome_modifier', `${e.id}_roost.json`), { type: 'forge:add_features', biomes: e.biomes,
+    features: `${MOD}:${e.id}_roost`, step: underground ? 'underground_structures' : 'surface_structures' });
+}
+
+require('./guide_text')(lang, ELEMENTS);
+
+// Black Frost and Dread items
+generated('black_frost_heart');
+generated('black_frost_scales');
+generated('gravebone');
+item('gravebone_blade', { parent: 'iceandfire:item/dread_sword', textures: { layer0: `${MOD}:item/gravebone_blade` } });
+item('dread_horn', { parent: 'minecraft:item/generated', textures: { layer0: `${MOD}:item/dread_horn` } });
+shaped('gravebone_blade', [' G ', ' G ', ' S '], { G: { item: `${MOD}:gravebone` }, S: { item: 'minecraft:stick' } });
+shaped('dread_horn', ['S S', 'SDS', ' G '], { S: { item: 'iceandfire:dread_shard' }, D: { item: 'iceandfire:dragonbone' }, G: { item: 'minecraft:goat_horn' } });
+
+// tags
+const tag = (file, values) => write(path.join(DATA, file), { replace: false, values });
+tag('minecraft/tags/blocks/mineable/pickaxe.json', pickaxeBlocks);
+tag('minecraft/tags/blocks/needs_diamond_tool.json', diamondBlocks);
+tag('minecraft/tags/damage_type/bypasses_armor.json', [`${MOD}:echo_breath`]);
+tag('minecraft/tags/damage_type/is_fire.json', [`${MOD}:cinder_breath`]);
+tag('minecraft/tags/damage_type/is_freezing.json', [`${MOD}:black_frost_breath`]);
+tag('minecraft/tags/damage_type/no_knockback.json', ELEMENTS.map(e => `${MOD}:${e.id}_breath`));
+
+write(path.join(ASSETS, 'lang', 'en_us.json'), Object.fromEntries(Object.entries(lang).sort()));
+console.log(`wrote ${files} files, ${Object.keys(lang).length} lang keys`);

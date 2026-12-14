@@ -1,0 +1,58 @@
+package com.iafexpansion.entity;
+
+import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
+import com.iafexpansion.ExpansionConfig;
+import com.iafexpansion.element.DragonElement;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.NotNull;
+
+/**
+ * The legendary golden dragon. Never hatches; a wild one can be won over with gifts of gold blocks while it sleeps.
+ */
+public class AurumDragon extends FireFamilyDragon {
+    public AurumDragon(EntityType<? extends EntityDragonBase> type, Level level) {
+        super(type, level, DragonElement.AURUM);
+    }
+
+    @NotNull
+    @Override
+    public InteractionResult mobInteract(@NotNull Player player, @NotNull InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        if (!this.isTame() && !this.isModelDead() && stack.is(Items.GOLD_BLOCK)) {
+            if (!this.isSleeping()) {
+                if (!this.level().isClientSide) {
+                    player.displayClientMessage(Component.translatable("message.iafexpansion.aurum_awake"), true);
+                }
+                return InteractionResult.sidedSuccess(this.level().isClientSide);
+            }
+            if (!player.getAbilities().instabuild) {
+                stack.shrink(1);
+            }
+            if (this.level() instanceof ServerLevel server) {
+                server.sendParticles(ParticleTypes.WAX_ON, this.getX(), this.getY() + this.getBbHeight(), this.getZ(), 20, 1.0, 1.0, 1.0, 0.1);
+                this.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 2.0F, 0.8F);
+                if (this.getRandom().nextInt(ExpansionConfig.AURUM_TAME_CHANCE.get()) == 0) {
+                    this.setTame(true);
+                    this.setOwnerUUID(player.getUUID());
+                    this.setTarget(null);
+                    server.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + this.getBbHeight(), this.getZ(), 12, 1.5, 1.0, 1.5, 0.1);
+                    player.displayClientMessage(Component.translatable("message.iafexpansion.aurum_tamed"), true);
+                } else {
+                    player.displayClientMessage(Component.translatable("message.iafexpansion.aurum_gift"), true);
+                }
+            }
+            return InteractionResult.sidedSuccess(this.level().isClientSide);
+        }
+        return super.mobInteract(player, hand);
+    }
+}

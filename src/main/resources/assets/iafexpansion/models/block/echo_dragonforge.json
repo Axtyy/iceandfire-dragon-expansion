@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "iafexpansion:block/echo_dragonforge_brick",
+    "side": "iafexpansion:block/echo_dragonforge_brick",
+    "front": "iafexpansion:block/echo_dragonforge_core_disabled"
+  }
+}

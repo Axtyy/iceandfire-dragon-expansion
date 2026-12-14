@@ -1,0 +1,14 @@
+{
+  "replace": false,
+  "values": [
+    "iafexpansion:blossom_breath",
+    "iafexpansion:tide_breath",
+    "iafexpansion:dune_breath",
+    "iafexpansion:cinder_breath",
+    "iafexpansion:echo_breath",
+    "iafexpansion:tempest_breath",
+    "iafexpansion:eclipse_breath",
+    "iafexpansion:aurum_breath",
+    "iafexpansion:black_frost_breath"
+  ]
+}

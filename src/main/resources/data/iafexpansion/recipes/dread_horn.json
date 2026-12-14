@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S S",
+    "SDS",
+    " G "
+  ],
+  "key": {
+    "S": {
+      "item": "iceandfire:dread_shard"
+    },
+    "D": {
+      "item": "iceandfire:dragonbone"
+    },
+    "G": {
+      "item": "minecraft:goat_horn"
+    }
+  },
+  "result": {
+    "item": "iafexpansion:dread_horn",
+    "count": 1
+  }
+}

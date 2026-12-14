@@ -1,0 +1,29 @@
+package com.iafexpansion.registry;
+
+import com.iafexpansion.IafExpansion;
+import com.iafexpansion.element.DragonElement;
+import com.iafexpansion.world.ElementRoostFeature;
+import net.minecraft.world.level.levelgen.feature.Feature;
+import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
+
+import java.util.EnumMap;
+import java.util.Map;
+
+public final class ModFeatures {
+    public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(ForgeRegistries.FEATURES, IafExpansion.MODID);
+    public static final Map<DragonElement, RegistryObject<Feature<NoneFeatureConfiguration>>> ROOSTS = new EnumMap<>(DragonElement.class);
+
+    static {
+        for (DragonElement e : DragonElement.values()) {
+            if (e != DragonElement.BLACK_FROST) {
+                ROOSTS.put(e, FEATURES.register(e.id() + "_roost", () -> new ElementRoostFeature(e)));
+            }
+        }
+    }
+
+    private ModFeatures() {
+    }
+}

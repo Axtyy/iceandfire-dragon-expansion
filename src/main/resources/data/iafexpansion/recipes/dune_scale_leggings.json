@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "S S",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "tag": "iafexpansion:dune_dragon_scales"
+    }
+  },
+  "result": {
+    "item": "iafexpansion:dune_scale_leggings",
+    "count": 1
+  }
+}

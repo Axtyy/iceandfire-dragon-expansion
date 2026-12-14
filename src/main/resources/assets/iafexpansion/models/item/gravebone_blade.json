@@ -1,0 +1,6 @@
+{
+  "parent": "iceandfire:item/dread_sword",
+  "textures": {
+    "layer0": "iafexpansion:item/gravebone_blade"
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "I I",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "iafexpansion:echo_dragonsteel_ingot"
+    }
+  },
+  "result": {
+    "item": "iafexpansion:echo_dragonsteel_leggings",
+    "count": 1
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "iceandfire:item/dragonsteel_ice_sword",
+  "textures": {
+    "layer0": "iafexpansion:item/tide_dragonsteel_sword"
+  }
+}

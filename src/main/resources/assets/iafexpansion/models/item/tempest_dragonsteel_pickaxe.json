@@ -1,0 +1,6 @@
+{
+  "parent": "iceandfire:item/dragonsteel_lightning_pickaxe",
+  "textures": {
+    "layer0": "iafexpansion:item/tempest_dragonsteel_pickaxe"
+  }
+}

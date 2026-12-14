@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "BDB",
+    "DHD",
+    "BDB"
+  ],
+  "key": {
+    "B": {
+      "item": "minecraft:deepslate_bricks"
+    },
+    "D": {
+      "item": "iceandfire:dragonbone"
+    },
+    "H": {
+      "item": "iafexpansion:tempest_dragon_heart"
+    }
+  },
+  "result": {
+    "item": "iafexpansion:tempest_dragonforge",
+    "count": 1
+  }
+}

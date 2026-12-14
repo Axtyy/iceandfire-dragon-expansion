@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "I I",
+    "III",
+    "III"
+  ],
+  "key": {
+    "I": {
+      "item": "iafexpansion:eclipse_dragonsteel_ingot"
+    }
+  },
+  "result": {
+    "item": "iafexpansion:eclipse_dragonsteel_chestplate",
+    "count": 1
+  }
+}

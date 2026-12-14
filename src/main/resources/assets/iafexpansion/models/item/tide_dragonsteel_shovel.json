@@ -1,0 +1,6 @@
+{
+  "parent": "iceandfire:item/dragonsteel_ice_shovel",
+  "textures": {
+    "layer0": "iafexpansion:item/tide_dragonsteel_shovel"
+  }
+}

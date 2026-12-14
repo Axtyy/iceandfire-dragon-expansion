@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "III",
+    "I I"
+  ],
+  "key": {
+    "I": {
+      "item": "iafexpansion:tide_dragonsteel_ingot"
+    }
+  },
+  "result": {
+    "item": "iafexpansion:tide_dragonsteel_helmet",
+    "count": 1
+  }
+}

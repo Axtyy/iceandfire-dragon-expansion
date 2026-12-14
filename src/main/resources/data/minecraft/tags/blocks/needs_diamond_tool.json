@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "iafexpansion:blossom_dragonforge",
+    "iafexpansion:tide_dragonforge",
+    "iafexpansion:dune_dragonforge",
+    "iafexpansion:cinder_dragonforge",
+    "iafexpansion:echo_dragonforge",
+    "iafexpansion:tempest_dragonforge",
+    "iafexpansion:eclipse_dragonforge"
+  ]
+}

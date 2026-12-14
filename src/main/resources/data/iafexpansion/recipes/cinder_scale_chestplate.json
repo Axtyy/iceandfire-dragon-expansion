@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S S",
+    "SSS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "tag": "iafexpansion:cinder_dragon_scales"
+    }
+  },
+  "result": {
+    "item": "iafexpansion:cinder_scale_chestplate",
+    "count": 1
+  }
+}

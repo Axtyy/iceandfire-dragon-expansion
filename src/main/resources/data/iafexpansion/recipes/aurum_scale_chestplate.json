@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "S S",
+    "SSS",
+    "SSS"
+  ],
+  "key": {
+    "S": {
+      "tag": "iafexpansion:aurum_dragon_scales"
+    }
+  },
+  "result": {
+    "item": "iafexpansion:aurum_scale_chestplate",
+    "count": 1
+  }
+}

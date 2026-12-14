@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:deep_dark"
+  ],
+  "features": "iafexpansion:echo_roost",
+  "step": "underground_structures"
+}
