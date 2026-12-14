@@ -1,0 +1,6 @@
+{
+  "parent": "iceandfire:item/dragonsteel_lightning_axe",
+  "textures": {
+    "layer0": "iafexpansion:item/matrix_dragonsteel_axe"
+  }
+}

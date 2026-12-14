@@ -41,6 +41,10 @@ const ELEMENTS = [
   { id: 'aurum', name: 'Aurum', family: 'fire', hatch: false, colors: ['gilded'],
     scaleArmor: 'Full set: Luck. Resists Aurum breath', biomes: '#minecraft:is_overworld' },
   { id: 'black_frost', name: 'Black Frost', family: 'ice', hatch: false, colors: [] },
+  { id: 'matrix', name: 'Matrix', family: 'lightning', hatch: true, colors: ['code', 'amber', 'cyan', 'static'],
+    hatchHint: 'Hatches on a block of redstone', sword: 'Glitches targets: they jitter and slow down',
+    steelArmor: 'Full set: immune to Glitched', scaleArmor: 'Full set: resists Matrix breath',
+    biomes: '#minecraft:is_overworld' },
 ];
 const FAMILY_SRC = { fire: 'red', ice: 'blue', lightning: 'electric' };
 const FAMILY_FLESH = { fire: 'fire_dragon_flesh', ice: 'ice_dragon_flesh', lightning: 'lightning_dragon_flesh' };
@@ -67,6 +71,7 @@ const lang = {
   'entity.iafexpansion.dread_queen': 'Dread Queen',
   'effect.iafexpansion.soaked': 'Soaked',
   'effect.iafexpansion.charmed': 'Charmed',
+  'effect.iafexpansion.glitched': 'Glitched',
   'item.iafexpansion.black_frost_heart': 'Heart of Black Frost',
   'item.iafexpansion.black_frost_scales': 'Black Frost Scales',
   'item.iafexpansion.gravebone': 'Gravebone',

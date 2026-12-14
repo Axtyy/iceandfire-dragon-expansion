@@ -119,6 +119,7 @@ public final class ElementDragonHelper {
             case ECHO -> stack.is(Items.ECHO_SHARD);
             case TEMPEST -> stack.is(Items.PHANTOM_MEMBRANE);
             case ECLIPSE -> stack.is(Items.INK_SAC) || stack.is(Items.GLOW_INK_SAC);
+            case MATRIX -> stack.is(Items.REDSTONE);
             case AURUM, BLACK_FROST -> false; // cannot breed: no love mode
         };
     }
@@ -197,6 +198,14 @@ public final class ElementDragonHelper {
                     if (passenger instanceof Player player) {
                         player.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 100, 0, true, false));
                     }
+                }
+            }
+            case MATRIX -> {
+                // Bullet time: projectiles aimed at the dragon's side slow to a crawl and drop.
+                for (net.minecraft.world.entity.projectile.Projectile p : level.getEntitiesOfClass(net.minecraft.world.entity.projectile.Projectile.class,
+                    d.getBoundingBox().inflate(10.0), p -> !(p instanceof ElementCharge) && p.getOwner() != d
+                        && !(p.getOwner() instanceof LivingEntity shooter && d.isTame() && d.isOwnedBy(shooter)))) {
+                    p.setDeltaMovement(p.getDeltaMovement().scale(0.55));
                 }
             }
             case DUNE -> {

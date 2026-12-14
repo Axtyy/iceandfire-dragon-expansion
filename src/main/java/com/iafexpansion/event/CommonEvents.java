@@ -70,6 +70,11 @@ public final class CommonEvents {
         if (living.level().isClientSide) {
             return;
         }
+        // Glitched: jitter to a random nearby spot about once a second.
+        if (living.hasEffect(ModEffects.GLITCHED.get()) && living.tickCount % 20 == 0 && !living.isPassenger() && !living.isVehicle()) {
+            var r = living.getRandom();
+            living.randomTeleport(living.getX() + (r.nextDouble() - 0.5) * 4.0, living.getY(), living.getZ() + (r.nextDouble() - 0.5) * 4.0, true);
+        }
         if (living.hasEffect(ModEffects.SOAKED.get()) && living.isOnFire()) {
             living.clearFire();
         }
@@ -82,6 +87,27 @@ public final class CommonEvents {
                 List<Mob> others = mob.level().getEntitiesOfClass(Mob.class, mob.getBoundingBox().inflate(16.0),
                     other -> other != mob && other instanceof Enemy && other.isAlive() && !other.hasEffect(ModEffects.CHARMED.get()));
                 others.stream().min((a, b) -> Double.compare(a.distanceToSqr(mob), b.distanceToSqr(mob))).ifPresent(mob::setTarget);
+            }
+        }
+    }
+
+    /** Matrix dragons sometimes blink out of the way of an attack. */
+    @SubscribeEvent
+    public static void onAttacked(net.minecraftforge.event.entity.living.LivingAttackEvent event) {
+        LivingEntity target = event.getEntity();
+        if (target.level().isClientSide || !(target instanceof IElementDragon ie) || ie.getElement() != DragonElement.MATRIX) {
+            return;
+        }
+        if (target.isVehicle() || ((EntityDragonBase) target).isModelDead() || event.getSource().getEntity() == null
+            || target.getRandom().nextFloat() > 0.25F) {
+            return;
+        }
+        var r = target.getRandom();
+        for (int i = 0; i < 8; i++) {
+            if (target.randomTeleport(target.getX() + (r.nextDouble() - 0.5) * 12.0, target.getY() + r.nextInt(3), target.getZ() + (r.nextDouble() - 0.5) * 12.0, true)) {
+                target.playSound(net.minecraft.sounds.SoundEvents.ENDERMAN_TELEPORT, 1.0F, 1.6F);
+                event.setCanceled(true);
+                return;
             }
         }
     }
@@ -178,6 +204,10 @@ public final class CommonEvents {
                 if (player.isShiftKeyDown() && !player.onGround()) {
                     effect(player, MobEffects.SLOW_FALLING, 0);
                 }
+            }
+            case MATRIX -> {
+                // Full set: immune to glitches.
+                player.removeEffect(ModEffects.GLITCHED.get());
             }
             case ECLIPSE -> {
                 effect(player, MobEffects.NIGHT_VISION, 0);

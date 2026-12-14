@@ -1,6 +1,6 @@
 # Ice and Fire: Dragon Expansion
 
-A Forge 1.20.1 addon for [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) that adds nine new dragons, each with its own breath, roosts, eggs, gear and elemental dragonforge.
+A Forge 1.20.1 addon for [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) that adds ten new dragons, each with its own breath, roosts, eggs, gear and elemental dragonforge.
 
 | Dragon | Where to find it | How the egg hatches |
 |---|---|---|
@@ -12,6 +12,7 @@ A Forge 1.20.1 addon for [Ice and Fire](https://www.curseforge.com/minecraft/mc-
 | **Tempest** | Roosts on mountain peaks | At height 150+, open sky |
 | **Eclipse** | Roosts in Dark Forests (active at night) | Light level 3 or lower |
 | **Aurum** | Rare underground gold lairs | Never: tame a sleeping one with gold blocks |
+| **Matrix** | Rare glitched Anomalies anywhere in the Overworld (bullet time, blinks away from attacks) | On a block of redstone |
 | **Black Frost** | Summoned with a Dread Horn at night, ridden by the Dread Queen | Boss, cannot be tamed |
 
 Roosts only generate in newly explored chunks, at least 800 blocks from world spawn. Eggs come from harvesting the body of an adult female (empty hand) or from breeding two tamed dragons of the same element.

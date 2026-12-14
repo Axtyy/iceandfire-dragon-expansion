@@ -62,8 +62,16 @@ public class TexGen {
             new ColorSpec("nightshade", "amythest", shift(288, 0.95f, 0.6f)),
             new ColorSpec("starless", "black", tint(0, 0.0f, 0.65f)))),
         new ElementSpec("aurum", "fire", tint(46, 0.9f, 1.6f), List.of(
-            new ColorSpec("gilded", "bronze", shift(46, 1.05f, 1.55f))))
+            new ColorSpec("gilded", "bronze", shift(46, 1.05f, 1.55f)))),
+        new ElementSpec("matrix", "lightning", tint(135, 0.75f, 0.95f), List.of(
+            new ColorSpec("code", "black", tint(130, 0.45f, 0.45f)),
+            new ColorSpec("amber", "black", tint(28, 0.45f, 0.45f)),
+            new ColorSpec("cyan", "black", tint(195, 0.45f, 0.45f)),
+            new ColorSpec("static", "black", tint(0, 0.0f, 0.5f))))
     );
+
+    /** Digital-rain overlay colors for the Matrix dragon (0 = TV static noise instead of rain). */
+    static final java.util.Map<String, Integer> RAIN = java.util.Map.of("code", 0x33FF66, "amber", 0xFFB000, "cyan", 0x22E6FF, "static", 0);
 
     static final Tint BLACK_FROST = tint(195, 0.35f, 0.9f);
 
@@ -77,12 +85,25 @@ public class TexGen {
             for (ColorSpec c : e.colors) {
                 for (int stage = 1; stage <= 5; stage++) {
                     for (String suffix : new String[]{"", "_sleeping", "_eyes"}) {
-                        count += recolor(famDir + c.src + "_" + stage + suffix + ".png",
-                            "textures/models/dragon/" + e.id + "/" + c.color + "_" + stage + suffix + ".png", c.tint);
+                        String dst = "textures/models/dragon/" + e.id + "/" + c.color + "_" + stage + suffix + ".png";
+                        Tint t = c.tint;
+                        if (RAIN.containsKey(c.color) && suffix.equals("_eyes")) {
+                            int rc = RAIN.get(c.color);
+                            float[] hsb = Color.RGBtoHSB((rc >> 16) & 255, (rc >> 8) & 255, rc & 255, null);
+                            t = rc == 0 ? tint(0, 0f, 2.5f) : tint(hsb[0] * 360f, 0.95f, 2.5f);
+                        }
+                        count += recolor(famDir + c.src + "_" + stage + suffix + ".png", dst, t);
+                        if (RAIN.containsKey(c.color) && !suffix.equals("_eyes")) {
+                            rain(dst, RAIN.get(c.color), (c.color + stage + suffix).hashCode());
+                        }
                     }
                 }
                 count += recolor(famDir + "male_" + c.src + ".png", "textures/models/dragon/" + e.id + "/male_" + c.color + ".png", c.tint);
                 count += recolor(famDir + "egg_" + c.src + ".png", "textures/models/dragon/" + e.id + "/egg_" + c.color + ".png", c.tint);
+                if (RAIN.containsKey(c.color)) {
+                    rain("textures/models/dragon/" + e.id + "/egg_" + c.color + ".png", RAIN.get(c.color), c.color.hashCode());
+                    rain("textures/item/" + c.color + "_dragon_egg.png", RAIN.get(c.color), c.color.hashCode() + 1);
+                }
                 count += recolor("textures/item/dragonegg_" + c.src + ".png", "textures/item/" + c.color + "_dragon_egg.png", c.tint);
                 count += recolor("textures/item/scales_" + c.src + ".png", "textures/item/" + c.color + "_dragon_scales.png", c.tint);
             }
@@ -159,6 +180,48 @@ public class TexGen {
         return 1;
     }
 
+    /** Paints falling "code rain" streaks (or TV static) over the visible pixels of an already generated texture. */
+    static void rain(String dst, int color, long seed) throws IOException {
+        Path p = OUT.resolve(dst);
+        if (!Files.exists(p)) {
+            return;
+        }
+        BufferedImage img = ImageIO.read(p.toFile());
+        Random random = new Random(seed);
+        int cr = (color >> 16) & 255, cg = (color >> 8) & 255, cb = color & 255;
+        if (color == 0) {
+            for (int y = 0; y < img.getHeight(); y++) {
+                for (int x = 0; x < img.getWidth(); x++) {
+                    int argb = img.getRGB(x, y);
+                    if ((argb >>> 24) == 0 || random.nextInt(7) != 0) continue;
+                    int v = 90 + random.nextInt(166);
+                    img.setRGB(x, y, (argb & 0xFF000000) | (v << 16) | (v << 8) | v);
+                }
+            }
+        } else {
+            for (int x = 0; x < img.getWidth(); x++) {
+                int streaks = random.nextInt(100) < 85 ? 2 + random.nextInt(3) : 0;
+                for (int s = 0; s < streaks; s++) {
+                    int len = 3 + random.nextInt(9);
+                    int start = random.nextInt(Math.max(1, img.getHeight()));
+                    for (int k = 0; k < len; k++) {
+                        int y = start + k;
+                        if (y >= img.getHeight()) break;
+                        int argb = img.getRGB(x, y);
+                        if ((argb >>> 24) == 0) continue;
+                        float f = k == len - 1 ? 1.15f : 0.35f + 0.65f * k / len;
+                        float mix = 0.95f;
+                        int r = (int) (((argb >> 16) & 255) * (1 - mix) + cr * f * mix);
+                        int g = (int) (((argb >> 8) & 255) * (1 - mix) + cg * f * mix);
+                        int b = (int) ((argb & 255) * (1 - mix) + cb * f * mix);
+                        img.setRGB(x, y, (argb & 0xFF000000) | (Math.min(255, r) << 16) | (Math.min(255, g) << 8) | Math.min(255, b));
+                    }
+                }
+            }
+        }
+        ImageIO.write(img, "png", p.toFile());
+    }
+
     static void copy(String src, String dst) throws IOException {
         Path in = IAF.resolve(src);
         if (Files.exists(in)) {
@@ -225,6 +288,18 @@ public class TexGen {
         g.fillRect(5, 5, 2, 2);
         g.dispose();
         write(charmed, "textures/mob_effect/charmed.png");
+        // Glitched: green pixel noise in a black square
+        BufferedImage glitched = new BufferedImage(18, 18, BufferedImage.TYPE_INT_ARGB);
+        g = glitched.createGraphics();
+        g.setColor(new Color(0x101410));
+        g.fillRect(2, 2, 14, 14);
+        Random noise = new Random(7);
+        for (int i = 0; i < 40; i++) {
+            g.setColor(noise.nextBoolean() ? new Color(0x33FF66) : new Color(0x0E8A3A));
+            g.fillRect(2 + noise.nextInt(13), 2 + noise.nextInt(13), 2, 1);
+        }
+        g.dispose();
+        write(glitched, "textures/mob_effect/glitched.png");
     }
 
     static void write(BufferedImage img, String dst) throws IOException {

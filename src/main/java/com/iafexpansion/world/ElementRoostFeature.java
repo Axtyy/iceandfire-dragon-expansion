@@ -79,6 +79,10 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             this.spawnDragon(level, this.floorBelow(level, origin.above(2)), radius, male, random);
             return true;
         }
+        if (this.element == DragonElement.MATRIX) {
+            this.buildAnomaly(level, origin, male, random);
+            return true;
+        }
         int radius = 12 + random.nextInt(8);
         this.generateSurface(level, origin, radius, random);
         this.generateShell(level, origin, radius, random);
@@ -466,6 +470,75 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
         dragon.setHunger(50);
         dragon.setInSittingPose(true);
         level.addFreshEntity(dragon);
+    }
+
+    // ---------------------------------------------------------------------------------------------- Matrix anomaly
+
+    /**
+     * The Matrix dragon's home: a disc of "corrupted" ground (black with green pixels), glowing data pillars,
+     * and a glitched cube hanging in the air above the sleeping dragon.
+     */
+    private void buildAnomaly(WorldGenLevel level, BlockPos origin, boolean male, RandomSource random) {
+        int radius = 10 + random.nextInt(4);
+        int r2 = radius * radius;
+        // Corrupted ground.
+        for (BlockPos column : BlockPos.betweenClosed(origin.offset(-radius, 0, -radius), origin.offset(radius, 0, radius))) {
+            BlockPos pos = column.immutable();
+            int dx = pos.getX() - origin.getX(), dz = pos.getZ() - origin.getZ();
+            int d = dx * dx + dz * dz;
+            if (d > r2 || (d > r2 * 0.7 && random.nextInt(3) == 0)) {
+                continue;
+            }
+            BlockPos top = this.surface(level, pos);
+            BlockPos ground = top.below();
+            if (level.getBlockState(ground).getDestroySpeed(level, ground) < 0 || !level.getFluidState(ground).isEmpty()) {
+                continue;
+            }
+            int pick = random.nextInt(12);
+            level.setBlock(ground, (pick == 0 ? Blocks.LIME_CONCRETE : pick < 3 ? Blocks.GREEN_CONCRETE : Blocks.BLACK_CONCRETE).defaultBlockState(), 2);
+            if (level.getBlockState(top).canBeReplaced()) {
+                level.setBlock(top, Blocks.AIR.defaultBlockState(), 2);
+            }
+        }
+        // Data pillars around the edge.
+        int pillars = 8 + random.nextInt(6);
+        for (int i = 0; i < pillars; i++) {
+            double angle = random.nextDouble() * Math.PI * 2;
+            double dist = radius * (0.55 + random.nextDouble() * 0.4);
+            BlockPos base = this.surface(level, origin.offset((int) Math.round(Math.cos(angle) * dist), 0, (int) Math.round(Math.sin(angle) * dist)));
+            int height = 2 + random.nextInt(7);
+            for (int h = 0; h < height; h++) {
+                BlockState block = h == height - 1 ? Blocks.VERDANT_FROGLIGHT.defaultBlockState()
+                    : (h % 2 == 0 ? Blocks.BLACK_CONCRETE : Blocks.LIME_STAINED_GLASS).defaultBlockState();
+                level.setBlock(base.above(h), block, 2);
+            }
+        }
+        // The floating glitched cube.
+        BlockPos center = this.surface(level, origin).above(11 + random.nextInt(4));
+        int half = 3;
+        for (BlockPos pos : BlockPos.betweenClosed(center.offset(-half, -half, -half), center.offset(half, half, half))) {
+            int ax = Math.abs(pos.getX() - center.getX()), ay = Math.abs(pos.getY() - center.getY()), az = Math.abs(pos.getZ() - center.getZ());
+            int onFaces = (ax == half ? 1 : 0) + (ay == half ? 1 : 0) + (az == half ? 1 : 0);
+            if (onFaces == 0) {
+                continue;
+            }
+            BlockState block;
+            if (onFaces >= 2) {
+                block = Blocks.BLACK_CONCRETE.defaultBlockState();
+            } else if (random.nextInt(4) == 0) {
+                continue; // missing pixel
+            } else {
+                block = (random.nextInt(5) == 0 ? Blocks.GREEN_STAINED_GLASS : Blocks.LIME_STAINED_GLASS).defaultBlockState();
+            }
+            level.setBlock(pos.immutable(), block, 2);
+        }
+        level.setBlock(center, Blocks.VERDANT_FROGLIGHT.defaultBlockState(), 2);
+        // Hoard, chest and the resident dragon.
+        for (int i = 0; i < 3 + random.nextInt(3); i++) {
+            this.treasurePile(level, random, origin.offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4));
+        }
+        this.placeChest(level, this.surface(level, origin.offset(random.nextInt(5) - 2, 0, random.nextInt(5) - 2)), random);
+        this.spawnDragon(level, this.surface(level, origin), radius, male, random);
     }
 
     // ---------------------------------------------------------------------------------------------- underground lairs

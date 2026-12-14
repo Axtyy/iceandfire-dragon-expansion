@@ -341,6 +341,66 @@ public class ExpansionGameTests {
         });
     }
 
+    /** Matrix dragon: egg boots up on redstone, breath glitches targets, bullet time slows arrows, and an Anomaly generates. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void matrixDragonWorks(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // Breath applies Glitched.
+        Pig pig = helper.spawn(EntityType.PIG, new BlockPos(2, 2, 2));
+        ElementBreath.applyEffect(pig, null, DragonElement.MATRIX, 3, false);
+        helper.assertTrue(pig.hasEffect(com.iafexpansion.registry.ModEffects.GLITCHED.get()), "Matrix breath did not glitch the pig");
+
+        // Egg condition: on a block of redstone.
+        helper.setBlock(new BlockPos(13, 1, 2), Blocks.REDSTONE_BLOCK);
+        ElementEgg egg = new ElementEgg(ModEntities.ELEMENT_EGG.get(), level);
+        egg.setElementAndVariant(DragonElement.MATRIX, 0);
+        BlockPos eggPos = helper.absolutePos(new BlockPos(13, 2, 2));
+        egg.moveTo(eggPos.getX() + 0.5, eggPos.getY(), eggPos.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(egg);
+        helper.assertTrue(egg.checkCondition(), "Matrix egg does not boot up on a redstone block");
+        egg.discard();
+
+        // Bullet time: an arrow flying past a Matrix dragon loses most of its speed.
+        EntityDragonBase dragon = ModEntities.dragon(DragonElement.MATRIX).create(level);
+        BlockPos dpos = helper.absolutePos(new BlockPos(8, 2, 8));
+        dragon.moveTo(dpos.getX() + 0.5, dpos.getY(), dpos.getZ() + 0.5, 0, 0);
+        dragon.growDragon(60);
+        level.addFreshEntity(dragon);
+        net.minecraft.world.entity.projectile.Arrow arrow = EntityType.ARROW.create(level);
+        arrow.moveTo(dpos.getX() + 4.5, dpos.getY() + 3, dpos.getZ() + 0.5, 0, 0);
+        arrow.setNoGravity(true);
+        arrow.setDeltaMovement(-2.0, 0, 0);
+        level.addFreshEntity(arrow);
+        for (int i = 0; i < 3; i++) {
+            com.iafexpansion.entity.ElementDragonHelper.tick(dragon, DragonElement.MATRIX);
+        }
+        double speed = arrow.getDeltaMovement().length();
+        helper.assertTrue(speed < 0.5, "bullet time did not slow the arrow (speed " + speed + ")");
+        arrow.discard();
+        dragon.discard();
+
+        // Anomaly: a Matrix dragon below a floating cube of glitch glass.
+        BlockPos origin = helper.absolutePos(new BlockPos(8, 0, 8)).offset(60, 0, 0);
+        for (BlockPos p : BlockPos.betweenClosed(origin.offset(-14, 0, -14), origin.offset(14, 0, 14))) {
+            level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        }
+        ElementRoostFeature anomaly = (ElementRoostFeature) ModFeatures.ROOSTS.get(DragonElement.MATRIX).get();
+        helper.assertTrue(anomaly.generate(level, origin, level.getRandom()), "anomaly did not generate");
+        int glass = 0, corrupted = 0;
+        for (BlockPos p : BlockPos.betweenClosed(origin.offset(-14, -1, -14), origin.offset(14, 24, 14))) {
+            BlockState s = level.getBlockState(p);
+            if (s.is(Blocks.LIME_STAINED_GLASS) || s.is(Blocks.GREEN_STAINED_GLASS)) glass++;
+            if (s.is(Blocks.BLACK_CONCRETE)) corrupted++;
+        }
+        List<EntityDragonBase> residents = level.getEntitiesOfClass(EntityDragonBase.class, new AABB(origin).inflate(20),
+            d -> d.getType() == ModEntities.dragon(DragonElement.MATRIX));
+        IafExpansion.LOGGER.info("[gametest] anomaly: {} glitch glass, {} black concrete, {} dragons", glass, corrupted, residents.size());
+        helper.assertTrue(glass > 40 && corrupted > 100, "anomaly is missing its cube or ground (glass " + glass + ", concrete " + corrupted + ")");
+        helper.assertTrue(residents.size() == 1, "expected one Matrix dragon at the anomaly, found " + residents.size());
+        residents.forEach(EntityDragonBase::discard);
+        helper.succeed();
+    }
+
     /** A roost generates with converted terrain and a resident dragon of the right element. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void roostGenerates(GameTestHelper helper) {

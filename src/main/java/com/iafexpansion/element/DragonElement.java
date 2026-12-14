@@ -30,7 +30,9 @@ public enum DragonElement {
     AURUM(ModelFamily.FIRE, ChatFormatting.YELLOW, 0xF2C21B, 0x9C6B00, false,
         "gilded"),
     BLACK_FROST(ModelFamily.ICE, ChatFormatting.DARK_GRAY, 0x1A2128, 0x9ED8E6, false,
-        "black_frost");
+        "black_frost"),
+    MATRIX(ModelFamily.LIGHTNING, ChatFormatting.GREEN, 0x0B0F0B, 0x33FF66, true,
+        "code", "amber", "cyan", "static");
 
     public final ModelFamily family;
     public final ChatFormatting textColor;
@@ -96,6 +98,7 @@ public enum DragonElement {
             case ECLIPSE -> BLOSSOM;
             case AURUM -> AURUM;
             case BLACK_FROST -> BLOSSOM;
+            case MATRIX -> ECHO;
         };
     }
 

@@ -1,0 +1,6 @@
+{
+  "type": "forge:add_features",
+  "biomes": "#minecraft:is_overworld",
+  "features": "iafexpansion:matrix_roost",
+  "step": "surface_structures"
+}
