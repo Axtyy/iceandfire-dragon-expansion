@@ -2,6 +2,8 @@
 
 A Forge 1.20.1 addon for [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) that adds twelve new dragons, each with its own breath, roosts, eggs, gear and elemental dragonforge.
 
+![All twelve dragons](docs/showcase/gallery.png)
+
 | Dragon | Where to find it | How the egg hatches |
 |---|---|---|
 | **Blossom** | Roosts in Cherry Groves, Flower Forests, Meadows | With 4+ flowers within 3 blocks |

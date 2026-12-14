@@ -39,7 +39,9 @@ import java.util.List;
  */
 @Mod.EventBusSubscriber(modid = IafExpansion.MODID, value = Dist.CLIENT)
 public final class DevAutoShot {
-    private static final boolean ENABLED = Boolean.getBoolean("iafexpansion.autoshot");
+    /** "true" for the places tour, "showcase" for a portrait of every dragon. */
+    private static final String MODE = System.getProperty("iafexpansion.autoshot", "false");
+    private static final boolean ENABLED = !MODE.equals("false") && !MODE.isEmpty();
     private static boolean started;
     private static int step;
     private static int wait;
@@ -75,7 +77,137 @@ public final class DevAutoShot {
         return server.getPlayerList().getPlayers().get(0);
     }
 
+    // ---------------------------------------------------------------------------------------------- dragon showcase
+    private static final BlockPos STUDIO = new BlockPos(0, 150, 0);
+    private static final java.util.List<net.minecraft.world.entity.Entity> ON_STAGE = new ArrayList<>();
+
+    private static void clearStage() {
+        ON_STAGE.forEach(e -> {
+            e.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+            e.discard();
+        });
+        ON_STAGE.clear();
+    }
+
+    /** A grassy platform in the open sky: nothing behind the dragons but sky and the world far below. */
+    private static void buildStudio(ServerLevel level) {
+        for (int x = -26; x <= 26; x++) {
+            for (int z = -26; z <= 26; z++) {
+                if (x * x + z * z > 26 * 26) continue;
+                BlockPos p = STUDIO.offset(x, 0, z);
+                level.setBlock(p.below(2), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+                level.setBlock(p.below(), net.minecraft.world.level.block.Blocks.DIRT.defaultBlockState(), 2);
+                level.setBlock(p, net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            }
+        }
+        level.getGameRules().getRule(GameRules.RULE_DAYLIGHT).set(false, level.getServer());
+        level.getGameRules().getRule(GameRules.RULE_DOMOBSPAWNING).set(false, level.getServer());
+        level.getGameRules().getRule(GameRules.RULE_WEATHER_CYCLE).set(false, level.getServer());
+        level.setWeatherParameters(1000000, 0, false, false);
+    }
+
+    private static net.minecraft.world.entity.Entity pose(ServerLevel level, DragonElement e, double x, double z, float yaw, int age) {
+        var dragon = ModEntities.dragon(e).create(level);
+        dragon.moveTo(x, STUDIO.getY() + 1, z, yaw, 0);
+        dragon.finalizeSpawn(level, level.getCurrentDifficultyAt(STUDIO), MobSpawnType.COMMAND, null, null);
+        if (age > dragon.getAgeInDays()) {
+            dragon.growDragon(age - dragon.getAgeInDays());
+        }
+        dragon.setVariant(0); // each element's signature color
+        dragon.setNoAi(true);
+        dragon.setInvulnerable(true);
+        dragon.setInSittingPose(false);
+        dragon.setYRot(yaw);
+        dragon.setYBodyRot(yaw);
+        dragon.setYHeadRot(yaw);
+        level.addFreshEntity(dragon);
+        ON_STAGE.add(dragon);
+        return dragon;
+    }
+
+    /** Puts the camera at a distance and angle (degrees from the dragon's front) and points it at the dragon's middle. */
+    /** Ice and Fire draws a dragon at renderSize / 3 times its model size (the model is about 6 blocks nose to tail). */
+    private static double scale(net.minecraft.world.entity.Entity e) {
+        return e instanceof com.github.alexthe666.iceandfire.entity.EntityDragonBase d ? d.getRenderSize() / 3.0 : 1.0;
+    }
+
+    private static void frame(ServerPlayer player, ServerLevel level, net.minecraft.world.entity.Entity subject, double distance, double angle, double height) {
+        frame(player, level, subject, distance, angle, height, subject.getBbHeight() * 0.55);
+    }
+
+    private static void frame(ServerPlayer player, ServerLevel level, net.minecraft.world.entity.Entity subject, double distance, double angle, double height, double lookHeight) {
+        double facing = Math.toRadians(subject.getYRot());
+        double a = facing + Math.toRadians(angle);
+        // An entity with yaw 0 faces +Z; its front is (-sin(yaw), cos(yaw)).
+        double cx = subject.getX() - Math.sin(a) * distance, cz = subject.getZ() + Math.cos(a) * distance;
+        double cy = subject.getY() + height;
+        double tx = subject.getX(), ty = subject.getY() + lookHeight, tz = subject.getZ();
+        float yaw = (float) Math.toDegrees(Math.atan2(-(tx - cx), tz - cz));
+        float pitch = (float) Math.toDegrees(-Math.atan2(ty - cy, Math.hypot(tx - cx, tz - cz)));
+        player.teleportTo(level, cx, cy, cz, yaw, pitch);
+    }
+
+    private static void planShowcase() {
+        SHOTS.add(new Shot("studio", () -> onServer(s -> {
+            ServerLevel level = s.overworld();
+            for (int cx = -3; cx <= 3; cx++) for (int cz = -3; cz <= 3; cz++) level.getChunk(cx, cz);
+            buildStudio(level);
+            level.setDayTime(6000);
+            player(s).setGameMode(GameType.SPECTATOR);
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF));
+            player(s).teleportTo(level, 0, STUDIO.getY() + 10, 30, 180.0F, 15.0F);
+        }), 160));
+        for (DragonElement e : DragonElement.values()) {
+            int age = 80;
+            SHOTS.add(new Shot("dragon_" + e.id(), () -> onServer(s -> {
+                ServerLevel level = s.overworld();
+                clearStage();
+                level.setDayTime(6000);
+                var dragon = pose(level, e, 0.5, 0.5, 200.0F, age);
+                double k = scale(dragon);
+                IafExpansion.LOGGER.info("[autoshot] {} render scale {}", e.id(), k);
+                frame(player(s), level, dragon, 3 + k * (e == DragonElement.BLACK_FROST ? 2.7 : 2.3), -40, k * 1.0, k * 0.35);
+            }), 70));
+        }
+        // Twinfang's two heads, from the front.
+        SHOTS.add(new Shot("twinfang_heads", () -> onServer(s -> {
+            ServerLevel level = s.overworld();
+            clearStage();
+            var dragon = pose(level, DragonElement.TWINFANG, 0.5, 0.5, 180.0F, 80);
+            double k = scale(dragon);
+            frame(player(s), level, dragon, 2 + k * 2.4, -12, k * 0.75, k * 0.45);
+        }), 70));
+        // Glowing markings at night.
+        SHOTS.add(new Shot("night_glow", () -> onServer(s -> {
+            ServerLevel level = s.overworld();
+            clearStage();
+            level.setDayTime(18000);
+            DragonElement[] glowing = {DragonElement.CINDER, DragonElement.ECHO, DragonElement.STARFALL, DragonElement.BLACK_FROST, DragonElement.TWINFANG};
+            // Side by side, each given room for its own size (Black Frost is always full grown).
+            double x = 0, maxK = 1;
+            List<net.minecraft.world.entity.Entity> row = new ArrayList<>();
+            for (DragonElement g : glowing) {
+                var d = pose(level, g, 0, 0.5, 180.0F, 80);
+                double k = scale(d);
+                maxK = Math.max(maxK, k);
+                x += k * 1.1;
+                d.moveTo(x, d.getY(), 0.5, 180.0F, 0);
+                x += k * 1.1;
+                row.add(d);
+            }
+            double shift = x / 2;
+            row.forEach(d -> d.moveTo(d.getX() - shift, d.getY(), d.getZ(), 180.0F, 0));
+            double back = x * 0.42 + 3;
+            player(s).teleportTo(level, 0.5, STUDIO.getY() + 1 + maxK * 0.55, -back, 0.0F, (float) Math.toDegrees(Math.atan2(maxK * 0.35, back)));
+        }), 90));
+        SHOTS.add(new Shot("end", () -> onServer(s -> clearStage()), 5));
+    }
+
     private static void plan() {
+        if (MODE.equals("showcase")) {
+            planShowcase();
+            return;
+        }
         // 1. A Dread Lands landscape.
         SHOTS.add(new Shot("dread_landscape", () -> onServer(s -> {
             ServerLevel dread = s.getLevel(DreadLands.KEY);

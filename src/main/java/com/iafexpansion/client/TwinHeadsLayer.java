@@ -22,9 +22,9 @@ import org.jetbrains.annotations.NotNull;
  */
 public class TwinHeadsLayer extends RenderLayer<EntityDragonBase, AdvancedEntityModel<EntityDragonBase>> {
     /** Sideways offset of each neck from the middle, in model pixels. */
-    static final float SPREAD = 2.3F;
+    static final float SPREAD = 3.0F;
     /** Outward yaw of each neck, in radians. */
-    static final float SPLAY = 0.30F;
+    static final float SPLAY = 0.36F;
 
     private final ElementDragonRenderer renderer;
 
