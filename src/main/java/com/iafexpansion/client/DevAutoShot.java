@@ -249,7 +249,112 @@ public final class DevAutoShot {
         SHOTS.add(new Shot("end", () -> onServer(s -> clearStage()), 5));
     }
 
+    /**
+     * Crash check (-Pautoshot=crashcheck): renders everything at once for a while: every dragon at every stage and
+     * color, sleeping, dead and as a skeleton, Twinfangs in armor and with riders, Black Frost with the Queen, the Storm
+     * Sovereign, every egg and every item of the mod lying on the ground.
+     */
+    private static void planCrashCheck() {
+        SHOTS.add(new Shot("crash_setup", () -> onServer(s -> {
+            ServerLevel level = s.overworld();
+            for (int cx = -6; cx <= 6; cx++) for (int cz = -6; cz <= 6; cz++) level.getChunk(cx, cz);
+            buildStudio(level);
+            for (int x = -90; x <= 90; x++) for (int z = -90; z <= 90; z++) {
+                level.setBlock(STUDIO.offset(x, 0, z), net.minecraft.world.level.block.Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+            }
+            level.setDayTime(6000);
+            player(s).setGameMode(GameType.SPECTATOR);
+            Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF));
+            int row = 0;
+            java.util.Random r = new java.util.Random(7);
+            for (DragonElement e : DragonElement.values()) {
+                for (int stage = 1; stage <= 5; stage++) {
+                    for (int state = 0; state < 4; state++) {
+                        var d = (com.github.alexthe666.iceandfire.entity.EntityDragonBase) ModEntities.dragon(e).create(level);
+                        d.moveTo(-80 + stage * 14 + state * 3.5, STUDIO.getY() + 1, -80 + row * 12, r.nextFloat() * 360, 0);
+                        d.finalizeSpawn(level, level.getCurrentDifficultyAt(STUDIO), MobSpawnType.COMMAND, null, null);
+                        d.setAgeInDays(stage * 25 - 10);
+                        d.setVariant(r.nextInt(4));
+                        d.setGender(state % 2 == 0);
+                        d.setNoAi(true);
+                        d.setInvulnerable(true);
+                        if (state == 1) d.setInSittingPose(true); // asleep
+                        if (state == 2) { d.setModelDead(true); d.setDeathStage(0); } // fresh corpse
+                        if (state == 3) { d.setModelDead(true); d.setDeathStage(d.getAgeInDays() / 5); } // skeleton
+                        level.addFreshEntity(d);
+                    }
+                }
+                row++;
+            }
+            // Armored and ridden Twinfangs (the second head draws the armor too).
+            String[] armor = {"iron", "gold", "diamond", "silver", "copper", "dragonsteel_fire"};
+            for (int i = 0; i < 6; i++) {
+                var d = (com.github.alexthe666.iceandfire.entity.EntityDragonBase) ModEntities.dragon(DragonElement.TWINFANG).create(level);
+                d.moveTo(-80 + i * 16, STUDIO.getY() + 1, -80 + row * 12 + 4, 180, 0);
+                d.finalizeSpawn(level, level.getCurrentDifficultyAt(STUDIO), MobSpawnType.COMMAND, null, null);
+                d.setAgeInDays(60 + i * 10);
+                d.setNoAi(true);
+                d.setInvulnerable(true);
+                String[] slots = {"head", "neck", "body", "tail"};
+                net.minecraft.world.entity.EquipmentSlot[] eq = {net.minecraft.world.entity.EquipmentSlot.HEAD, net.minecraft.world.entity.EquipmentSlot.CHEST,
+                    net.minecraft.world.entity.EquipmentSlot.LEGS, net.minecraft.world.entity.EquipmentSlot.FEET};
+                for (int k = 0; k < 4; k++) {
+                    var item = net.minecraftforge.registries.ForgeRegistries.ITEMS.getValue(new net.minecraft.resources.ResourceLocation("iceandfire", "dragonarmor_" + armor[i] + "_" + slots[k]));
+                    if (item != null && item != net.minecraft.world.item.Items.AIR) d.setItemSlot(eq[k], new net.minecraft.world.item.ItemStack(item));
+                }
+                level.addFreshEntity(d);
+                if (i == 0) {
+                    var rider = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+                    rider.moveTo(d.getX(), d.getY() + 3, d.getZ());
+                    rider.setNoAi(true);
+                    level.addFreshEntity(rider);
+                    rider.startRiding(d, true);
+                }
+            }
+            // Bosses.
+            ServerLevel l = level;
+            com.iafexpansion.entity.StormSovereignDragon.summon(l, 60, STUDIO.getY() + 2, 60);
+            com.iafexpansion.entity.BlackFrostDragon.summon(l, -60, STUDIO.getY() + 6, 60);
+            // Eggs of every color, and every item of the mod on the ground.
+            int i = 0;
+            for (DragonElement e : DragonElement.values()) {
+                if (!e.hatchable) continue;
+                for (int v = 0; v < e.colorCount(); v++) {
+                    var egg = new com.iafexpansion.entity.ElementEgg(ModEntities.ELEMENT_EGG.get(), level);
+                    egg.setElementAndVariant(e, v);
+                    egg.moveTo(-80 + (i % 20) * 2, STUDIO.getY() + 1, 70 + (i / 20) * 2, 0, 0);
+                    level.addFreshEntity(egg);
+                    i++;
+                }
+            }
+            i = 0;
+            for (var item : net.minecraftforge.registries.ForgeRegistries.ITEMS.getValues()) {
+                var key = net.minecraftforge.registries.ForgeRegistries.ITEMS.getKey(item);
+                if (key == null || !key.getNamespace().equals(IafExpansion.MODID)) continue;
+                var drop = new net.minecraft.world.entity.item.ItemEntity(level, -30 + (i % 30) * 1.5, STUDIO.getY() + 1, 70 + (i / 30) * 1.5, new net.minecraft.world.item.ItemStack(item));
+                drop.setNoGravity(false);
+                drop.setNeverPickUp();
+                drop.setUnlimitedLifetime();
+                level.addFreshEntity(drop);
+                i++;
+            }
+            IafExpansion.LOGGER.info("[autoshot] crash check: {} entities placed", level.getEntities().getAll().spliterator().estimateSize());
+            player(s).teleportTo(level, 0, STUDIO.getY() + 70, 110, 180.0F, 40.0F);
+        }), 200));
+        SHOTS.add(new Shot("crash_view_items", () -> onServer(s -> player(s).teleportTo(s.overworld(), -20, STUDIO.getY() + 12, 95, 180.0F, 35.0F)), 120));
+        SHOTS.add(new Shot("crash_view_dragons", () -> onServer(s -> player(s).teleportTo(s.overworld(), -10, STUDIO.getY() + 25, -20, 180.0F, 30.0F)), 120));
+        SHOTS.add(new Shot("crash_view_twin_armor", () -> onServer(s -> player(s).teleportTo(s.overworld(), -45, STUDIO.getY() + 14, 120, 180.0F, 15.0F)), 120));
+        SHOTS.add(new Shot("crash_night", () -> onServer(s -> {
+            s.overworld().setDayTime(18000);
+            player(s).teleportTo(s.overworld(), 0, STUDIO.getY() + 60, 100, 180.0F, 35.0F);
+        }), 200));
+    }
+
     private static void plan() {
+        if (MODE.equals("crashcheck")) {
+            planCrashCheck();
+            return;
+        }
         if (MODE.equals("twinfang")) {
             planTwinfang();
             return;
