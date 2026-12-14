@@ -11,6 +11,7 @@ module.exports = function addGuide(lang, ELEMENTS) {
     aurum: 'Aurum dragons are rare: they sleep in hidden underground lairs (y -40 to 30) full of gold piles and gold blocks, anywhere in the Overworld. Taking their gold wakes them.',
     matrix: 'Matrix dragons sleep under rare Anomalies anywhere in the Overworld: a disc of corrupted black-and-green ground, glowing data pillars and a glitched cube floating in the air. Projectiles slow to a crawl near them, and they blink away from attacks.',
     starfall: 'Starfall dragons live only in the Aerie, the sky dimension (craft a Sky Feather to get there). They roost in Starfall Meadows: calcite and amethyst nests glittering with glowstone. Sky Spire chests in the Aerie also hold Starfall eggs.',
+    twinfang: 'Twinfang dragons have two heads: one breathes fire, the other frost. They roost where fire meets ice: in Biomes O\' Plenty Volcanic Plains and Volcanoes, and in Snowy Slopes and Ice Spikes. Their roosts are split down the middle, half netherrack and magma with gold, half snow and ice with silver.',
     black_frost: 'Black Frost does not spawn naturally. Craft a Dread Horn (dread shards, a dragonbone and a goat horn) and blow it at night: Black Frost arrives with the Dread Queen riding it.',
   };
   for (const e of ELEMENTS) {

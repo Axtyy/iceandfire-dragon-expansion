@@ -34,7 +34,7 @@ public class ElementEyesLayer extends RenderLayer<EntityDragonBase, AdvancedEnti
         }
         ResourceLocation texture;
         if (this.element == DragonElement.BLACK_FROST) {
-            texture = new ResourceLocation("iceandfire", "textures/models/dread/black_frost_eyes.png");
+            texture = new ResourceLocation(IafExpansion.MODID, "textures/models/dragon/black_frost/black_frost_eyes.png");
         } else {
             int stage = Math.max(1, Math.min(5, dragon.getDragonStage()));
             String color = this.element.color(dragon.getVariant());

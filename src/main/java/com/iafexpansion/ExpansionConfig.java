@@ -21,9 +21,9 @@ public final class ExpansionConfig {
     static {
         ForgeConfigSpec.Builder b = new ForgeConfigSpec.Builder();
         b.comment("World generation: each roost/lair is attempted once per chunk with a 1 in N chance. Set to 0 to disable.").push("worldgen");
-        int[] defaults = {140, 160, 140, 90, 60, 110, 140, 450, 700, 40};
+        int[] defaults = {140, 160, 140, 90, 60, 110, 140, 450, 700, 40, 220};
         DragonElement[] spawning = {DragonElement.BLOSSOM, DragonElement.TIDE, DragonElement.DUNE, DragonElement.CINDER,
-            DragonElement.ECHO, DragonElement.TEMPEST, DragonElement.ECLIPSE, DragonElement.AURUM, DragonElement.MATRIX, DragonElement.STARFALL};
+            DragonElement.ECHO, DragonElement.TEMPEST, DragonElement.ECLIPSE, DragonElement.AURUM, DragonElement.MATRIX, DragonElement.STARFALL, DragonElement.TWINFANG};
         for (int i = 0; i < spawning.length; i++) {
             ROOST_CHANCE.put(spawning[i], b.defineInRange(spawning[i].id() + "RoostChance", defaults[i], 0, 100000));
         }

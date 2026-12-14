@@ -72,7 +72,12 @@ public class TexGen {
             new ColorSpec("nebula", "amythest", shift(272, 0.85f, 0.75f)),
             new ColorSpec("comet", "electric", tint(205, 0.18f, 2.2f)),
             new ColorSpec("meteor", "copper", shift(18, 0.75f, 0.75f)),
-            new ColorSpec("eventide", "black", tint(232, 0.6f, 0.9f))))
+            new ColorSpec("eventide", "black", tint(232, 0.6f, 0.9f)))),
+        new ElementSpec("twinfang", "fire", tint(8, 0.85f, 1.0f), List.of(
+            new ColorSpec("solstice", "red", shift(355, 0.95f, 0.95f)),
+            new ColorSpec("equinox", "red", shift(22, 1.0f, 1.3f)),
+            new ColorSpec("ashrime", "gray", tint(12, 0.22f, 0.6f)),
+            new ColorSpec("aurora", "bronze", shift(45, 0.9f, 1.4f))))
     );
 
     /** Elements whose skins get a scattering of star sparkles. */
@@ -101,9 +106,6 @@ public class TexGen {
                             t = rc == 0 ? tint(0, 0f, 2.5f) : tint(hsb[0] * 360f, 0.95f, 2.5f);
                         }
                         count += recolor(famDir + c.src + "_" + stage + suffix + ".png", dst, t);
-                        if (STARRY.contains(e.id) && !suffix.equals("_eyes")) {
-                            stars(dst, (c.color + stage + suffix).hashCode());
-                        }
                         if (RAIN.containsKey(c.color) && !suffix.equals("_eyes")) {
                             rain(dst, RAIN.get(c.color), (c.color + stage + suffix).hashCode());
                         }
@@ -121,6 +123,11 @@ public class TexGen {
                     stars("textures/item/" + c.color + "_dragon_egg.png", c.color.hashCode() + 1);
                 }
                 count += recolor("textures/item/scales_" + c.src + ".png", "textures/item/" + c.color + "_dragon_scales.png", c.tint);
+                if (e.id.equals("twinfang")) {
+                    count += twinfang(e, c);
+                } else if (PATTERNED.contains(e.id)) {
+                    patternColor(e, c);
+                }
             }
             String famColor = switch (fam) { case "fire" -> "red"; case "ice" -> "blue"; default -> "electric"; };
             Tint p = e.primary;
@@ -153,6 +160,7 @@ public class TexGen {
         count += recolor("textures/item/scales_silver.png", "textures/item/black_frost_scales.png", BLACK_FROST);
         count += recolor("textures/item/dread_key.png", "textures/item/dread_sigil.png", tint(190, 0.6f, 1.3f));
         count += recolor("textures/item/amphithere_feather.png", "textures/item/sky_feather.png", tint(195, 0.45f, 1.6f));
+        count += blackFrost();
         drawEffectIcons();
         System.out.println("Generated " + count + " textures into " + OUT);
     }
@@ -267,6 +275,644 @@ public class TexGen {
             }
         }
         ImageIO.write(img, "png", p.toFile());
+    }
+
+    // ============================================================================================== patterned skins
+    // Ice and Fire's dragon skins follow the model's box UV layout. tools/dragon_uv/<family>.txt (from tools/uvdump.js)
+    // lists every cube's texture box, so patterns can be painted per body part and per face: spine (top), belly
+    // (bottom), flanks (sides), head, legs and wing membranes. Glowing marks go into the _eyes texture, which the
+    // game renders emissive, so they shine in the dark.
+
+    enum Face { TOP, BOTTOM, WEST, FRONT, EAST, BACK }
+
+    /** One face of one body part, in texture pixels. "Along" runs head-to-tail, "across" runs spine-to-belly (sides) or side-to-side (top/bottom). */
+    record FR(String part, String group, Face face, int x, int y, int w, int h) {
+        boolean upright() { return this.face != Face.TOP && this.face != Face.BOTTOM; }
+        int along() { return this.upright() ? this.w : this.h; }
+        int across() { return this.upright() ? this.h : this.w; }
+        int px(int a, int c) { return this.upright() ? this.x + a : this.x + c; }
+        int py(int a, int c) { return this.upright() ? this.y + c : this.y + a; }
+        boolean contains(int px, int py) { return px >= this.x && py >= this.y && px < this.x + this.w && py < this.y + this.h; }
+    }
+
+    static final Map<String, List<FR>> FACES = new HashMap<>();
+
+    static String group(String n) {
+        if (n.matches("BodyUpper|BodyLower")) return "trunk";
+        if (n.matches("Neck\\d.*")) return "neck";
+        if (n.matches("Tail\\d.*|Club|TailFin.*")) return "tail";
+        if (n.matches("Head|HeadFront|Jaw")) return "head";
+        if (n.matches("Thigh.*|Leg[LR].*|arm[LR]\\d.*")) return "limb";
+        if (n.startsWith("membrane")) return "membrane";
+        if (n.startsWith("finger")) return "finger";
+        return null;
+    }
+
+    /** Faces of the patterned body parts for a model family, scaled to a texture of the given width. */
+    static List<FR> faces(String family, int texWidth) throws IOException {
+        String key = family + texWidth;
+        if (FACES.containsKey(key)) return FACES.get(key);
+        List<FR> out = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        int s = texWidth / 256;
+        for (String line : Files.readAllLines(Path.of("tools", "dragon_uv", family + ".txt"))) {
+            if (line.startsWith("#") || line.isBlank()) continue;
+            String[] p = line.split(" ");
+            String g = group(p[0]);
+            if (g == null) continue;
+            int u = Integer.parseInt(p[2]) * s, v = Integer.parseInt(p[3]) * s;
+            int w = Integer.parseInt(p[4]) * s, h = Integer.parseInt(p[5]) * s, d = Integer.parseInt(p[6]) * s;
+            if (!seen.add(u + "," + v + "," + w + "," + h + "," + d)) continue; // left/right parts share texels
+            out.add(new FR(p[0], g, Face.TOP, u + d, v, w, d));
+            out.add(new FR(p[0], g, Face.BOTTOM, u + d + w, v, w, d));
+            out.add(new FR(p[0], g, Face.WEST, u, v + d, d, h));
+            out.add(new FR(p[0], g, Face.FRONT, u + d, v + d, w, h));
+            out.add(new FR(p[0], g, Face.EAST, u + d + w, v + d, d, h));
+            out.add(new FR(p[0], g, Face.BACK, u + d + w + d, v + d, w, h));
+        }
+        FACES.put(key, out);
+        return out;
+    }
+
+    /** Drawing surface: the skin, its glow (eyes) texture, and an eye mask that patterns never paint over. */
+    static final class Canvas {
+        final BufferedImage img;
+        final BufferedImage glow;
+        final boolean[] protect;
+        final Random rnd;
+        final int w, h;
+
+        Canvas(BufferedImage img, BufferedImage glow, BufferedImage eyes, long seed) {
+            this.img = img;
+            this.glow = glow;
+            this.w = img.getWidth();
+            this.h = img.getHeight();
+            this.rnd = new Random(seed);
+            this.protect = new boolean[this.w * this.h];
+            if (eyes != null) {
+                for (int y = 0; y < this.h; y++) {
+                    for (int x = 0; x < this.w; x++) {
+                        if (x < eyes.getWidth() && y < eyes.getHeight() && (eyes.getRGB(x, y) >>> 24) > 0) {
+                            for (int dy = -1; dy <= 1; dy++) for (int dx = -1; dx <= 1; dx++) {
+                                int nx = x + dx, ny = y + dy;
+                                if (nx >= 0 && ny >= 0 && nx < this.w && ny < this.h) this.protect[ny * this.w + nx] = true;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        boolean ok(int x, int y) {
+            return x >= 0 && y >= 0 && x < this.w && y < this.h && (this.img.getRGB(x, y) >>> 24) > 0 && !this.protect[y * this.w + x];
+        }
+
+        int get(int x, int y) { return this.img.getRGB(x, y) & 0xFFFFFF; }
+
+        void mix(int x, int y, int rgb, float t) {
+            if (!this.ok(x, y)) return;
+            int a = this.img.getRGB(x, y) & 0xFF000000;
+            this.img.setRGB(x, y, a | lerp(this.img.getRGB(x, y) & 0xFFFFFF, rgb, t));
+        }
+
+        void scale(int x, int y, float k) {
+            if (!this.ok(x, y)) return;
+            int a = this.img.getRGB(x, y) & 0xFF000000;
+            this.img.setRGB(x, y, a | mul(this.img.getRGB(x, y) & 0xFFFFFF, k));
+        }
+
+        void glow(int x, int y, int rgb) {
+            if (this.glow != null && this.ok(x, y)) this.glow.setRGB(x, y, 0xFF000000 | rgb);
+        }
+
+        void cut(int x, int y) {
+            if (this.ok(x, y)) this.img.setRGB(x, y, 0);
+        }
+    }
+
+    static int lerp(int a, int b, float t) {
+        t = Math.max(0f, Math.min(1f, t));
+        int r = (int) (((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
+        int g = (int) (((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
+        int bl = (int) ((a & 255) * (1 - t) + (b & 255) * t);
+        return (r << 16) | (g << 8) | bl;
+    }
+
+    static int mul(int c, float k) {
+        int r = Math.min(255, (int) (((c >> 16) & 255) * k)), g = Math.min(255, (int) (((c >> 8) & 255) * k)), b = Math.min(255, (int) ((c & 255) * k));
+        return (r << 16) | (g << 8) | b;
+    }
+
+    static int average(Canvas cv, List<FR> faces, String group, Face face) {
+        long r = 0, g = 0, b = 0, n = 0;
+        for (FR f : faces) {
+            if (!f.group.equals(group) || f.face != face) continue;
+            for (int y = f.y; y < f.y + f.h; y++) for (int x = f.x; x < f.x + f.w; x++) {
+                if (x >= cv.w || y >= cv.h || (cv.img.getRGB(x, y) >>> 24) == 0) continue;
+                int c = cv.get(x, y);
+                r += (c >> 16) & 255; g += (c >> 8) & 255; b += c & 255; n++;
+            }
+        }
+        return n == 0 ? 0x808080 : (int) ((r / n) << 16 | (g / n) << 8 | (b / n));
+    }
+
+    static boolean body(FR f) { return f.group.equals("trunk") || f.group.equals("neck") || f.group.equals("tail"); }
+    static boolean flank(FR f) { return f.face == Face.WEST || f.face == Face.EAST; }
+
+    /** A wandering line (cracks, veins, lightning), clipped to its face. */
+    static void walk(Canvas cv, FR f, int len, double angle, double jitter, java.util.function.BiConsumer<Integer, Integer> paint) {
+        double x = f.x + cv.rnd.nextInt(Math.max(1, f.w)), y = f.y + cv.rnd.nextInt(Math.max(1, f.h));
+        for (int i = 0; i < len; i++) {
+            int ix = (int) x, iy = (int) y;
+            if (!f.contains(ix, iy)) return;
+            paint.accept(ix, iy);
+            angle += (cv.rnd.nextDouble() - 0.5) * jitter;
+            x += Math.cos(angle);
+            y += Math.sin(angle);
+        }
+    }
+
+    static void dot(Canvas cv, FR f, int cx, int cy, double r, java.util.function.BiConsumer<Integer, Integer> paint) {
+        int ir = (int) Math.ceil(r);
+        for (int dy = -ir; dy <= ir; dy++) for (int dx = -ir; dx <= ir; dx++) {
+            if (dx * dx + dy * dy <= r * r && f.contains(cx + dx, cy + dy)) paint.accept(cx + dx, cy + dy);
+        }
+    }
+
+    static int area(FR f) { return f.w * f.h; }
+
+    static int rx(Random r, FR f) { return f.x + r.nextInt(Math.max(1, f.w)); }
+    static int ry(Random r, FR f) { return f.y + r.nextInt(Math.max(1, f.h)); }
+
+    /** Paints one element's pattern onto a skin (and its glow texture). */
+    static void paintPattern(String id, Canvas cv, List<FR> faces) {
+        int dorsal = average(cv, faces, "trunk", Face.TOP);
+        int belly = average(cv, faces, "trunk", Face.BOTTOM);
+        Random r = cv.rnd;
+        for (FR f : faces) {
+            boolean b = body(f), side = flank(f), top = f.face == Face.TOP, under = f.face == Face.BOTTOM, mem = f.group.equals("membrane");
+            boolean limb = f.group.equals("limb"), head = f.group.equals("head");
+            int L = f.along(), C = f.across();
+            if (L <= 0 || C <= 0) continue;
+            // Belly plates for every patterned dragon: lighter segments with thin seams.
+            if (b && under) {
+                for (int a = 0; a < L; a++) for (int c = 0; c < C; c++) {
+                    if (a % 6 == 5) cv.scale(f.px(a, c), f.py(a, c), 0.82f);
+                    else if (a % 6 == 0) cv.scale(f.px(a, c), f.py(a, c), 1.08f);
+                }
+            }
+            switch (id) {
+                case "blossom" -> {
+                    if (((b || limb) && (side || top)) || mem) {
+                        int n = area(f) / (mem ? 60 : 45);
+                        int petal = lerp(belly, 0xFFD1E6, 0.7f);
+                        for (int i = 0; i < n; i++) {
+                            int x = rx(r, f), y = ry(r, f);
+                            if (!mem && side && (y - f.y) > f.h * 0.75) continue;
+                            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if (f.contains(x + d[0], y + d[1])) cv.mix(x + d[0], y + d[1], petal, 0.8f);
+                            cv.mix(x, y, 0xFFF3D6, 0.9f);
+                        }
+                    }
+                }
+                case "tide" -> {
+                    if (b && side) {
+                        int light = lerp(belly, 0xCFFFF6, 0.55f);
+                        double period = 10 + r.nextInt(5), phase = r.nextDouble() * 6.3;
+                        for (int band = 0; band < 2; band++) {
+                            double mid = C * (0.3 + band * 0.25);
+                            for (int a = 0; a < L; a++) {
+                                int c = (int) Math.round(mid + Math.sin((a + band * 4) * 2 * Math.PI / period + phase) * C * 0.1);
+                                for (int t = 0; t < 2; t++) if (c + t >= 0 && c + t < C) cv.mix(f.px(a, c + t), f.py(a, c + t), light, 0.6f);
+                            }
+                        }
+                    }
+                    if (b && top) {
+                        for (int a = 0; a < L; a++) for (int c = 0; c < C; c++) {
+                            int v = (int) Math.abs(c - C / 2);
+                            if ((a + v) % 8 == 0) cv.mix(f.px(a, c), f.py(a, c), mul(dorsal, 0.55f), 0.6f);
+                        }
+                    }
+                    if (mem) {
+                        for (int y = f.y; y < f.y + f.h; y++) for (int x = f.x; x < f.x + f.w; x++) {
+                            if ((x + y) % 7 == 0) cv.scale(x, y, 0.8f);
+                        }
+                    }
+                }
+                case "dune" -> {
+                    if ((b || limb) && (side || top)) {
+                        int light = lerp(belly, 0xFFF0C8, 0.35f);
+                        for (int a = 0; a < L; a++) for (int c = 0; c < C; c++) {
+                            int phase = a % 10;
+                            if (phase < 3 && (!side || c < C * 0.8)) cv.mix(f.px(a, c), f.py(a, c), 0x3B2410, 0.5f);
+                            if (top && phase >= 4 && phase <= 8 && Math.abs(c - C / 2.0) + Math.abs(phase - 6) <= C / 3.0) {
+                                cv.mix(f.px(a, c), f.py(a, c), light, 0.45f);
+                            }
+                        }
+                    }
+                    if (mem) {
+                        for (int i = 0; i < area(f) / 220; i++) dot(cv, f, rx(r, f), ry(r, f), 1.5 + r.nextDouble() * 2, (x, y) -> cv.mix(x, y, 0x3B2410, 0.4f));
+                    }
+                }
+                case "cinder" -> {
+                    if (((b || limb || head) && (side || top)) || mem) {
+                        int n = Math.max(1, area(f) / (mem ? 260 : 70));
+                        for (int i = 0; i < n; i++) {
+                            walk(cv, f, 5 + r.nextInt(12), r.nextDouble() * 6.3, 1.4, (x, y) -> {
+                                cv.mix(x, y, 0xFF8A1E, 0.9f);
+                                cv.glow(x, y, 0xFF5A00);
+                            });
+                        }
+                    }
+                }
+                case "echo" -> {
+                    if ((b && (side || top)) || mem) {
+                        int n = Math.max(1, area(f) / (mem ? 420 : 140));
+                        for (int i = 0; i < n; i++) {
+                            int cx = rx(r, f), cy = ry(r, f);
+                            double rad = 1.5 + r.nextDouble() * 1.8;
+                            dot(cv, f, cx, cy, rad, (x, y) -> {
+                                if (Math.hypot(x - cx, y - cy) >= rad - 1.0) {
+                                    cv.mix(x, y, 0x2BE3EF, 0.9f);
+                                    cv.glow(x, y, 0x18C8D6);
+                                } else {
+                                    cv.mix(x, y, 0x062428, 0.8f);
+                                }
+                            });
+                        }
+                    }
+                    if (b && top) {
+                        for (int a = 1; a < L; a += 4) {
+                            cv.mix(f.px(a, C / 2), f.py(a, C / 2), 0x2BE3EF, 0.9f);
+                            cv.glow(f.px(a, C / 2), f.py(a, C / 2), 0x18C8D6);
+                        }
+                    }
+                }
+                case "tempest" -> {
+                    if (b && side && L >= 6) {
+                        int c = (int) (C * 0.3) + r.nextInt(Math.max(1, C / 3));
+                        int a = 0;
+                        while (a < L) {
+                            int step = 2 + r.nextInt(4);
+                            int nc = Math.max(1, Math.min(C - 2, c + (r.nextBoolean() ? 1 : -1) * (1 + r.nextInt(3))));
+                            for (int k = 0; k <= step && a + k < L; k++) {
+                                int cc = c + (nc - c) * k / Math.max(1, step);
+                                cv.mix(f.px(a + k, cc), f.py(a + k, cc), 0xF4F8FF, 0.9f);
+                                cv.glow(f.px(a + k, cc), f.py(a + k, cc), 0x5E7FC0);
+                            }
+                            a += step;
+                            c = nc;
+                        }
+                    }
+                    if (mem) {
+                        for (int i = 0; i < 2; i++) walk(cv, f, 30 + r.nextInt(30), r.nextDouble() * 6.3, 2.2, (x, y) -> cv.mix(x, y, 0xF4F8FF, 0.7f));
+                    }
+                }
+                case "eclipse" -> {
+                    if (b && top) {
+                        for (int a = 0; a < L; a++) for (int c = 0; c < C; c++) {
+                            if (Math.abs(c - C / 2.0) < C / 5.0) cv.scale(f.px(a, c), f.py(a, c), 0.55f);
+                        }
+                    }
+                    if ((b && (side || top)) || mem || limb) {
+                        int n = area(f) / (mem ? 45 : 80);
+                        for (int i = 0; i < n; i++) {
+                            int x = rx(r, f), y = ry(r, f);
+                            cv.mix(x, y, 0xD8D4F0, 0.95f);
+                            if (r.nextInt(3) == 0) cv.glow(x, y, 0x5A4A8A);
+                        }
+                    }
+                }
+                case "aurum" -> {
+                    if ((b || limb || head) && (side || top)) {
+                        for (int a = 0; a < L; a++) for (int c = 0; c < C; c++) {
+                            int row = a / 4;
+                            int cc = (c + (row % 2) * 2) % 4;
+                            int ca = a % 4;
+                            int x = f.px(a, c), y = f.py(a, c);
+                            if (ca == 0 && cc > 0) cv.mix(x, y, 0xFFF0A0, 0.35f);
+                            else if (ca == 3 || cc == 0) cv.scale(x, y, 0.78f);
+                        }
+                        for (int i = 0; i < area(f) / 90; i++) cv.mix(rx(r, f), ry(r, f), 0xFFF8D8, 0.9f);
+                    }
+                }
+                case "starfall" -> {
+                    if ((b && (side || top)) || mem || limb || head) {
+                        if (b && side) {
+                            for (int i = 0; i < Math.max(1, area(f) / 300); i++) {
+                                int cx = rx(r, f), cy = ry(r, f);
+                                double rad = 2 + r.nextDouble() * 3;
+                                int neb = r.nextBoolean() ? 0x9A7BFF : 0x6FA8FF;
+                                dot(cv, f, cx, cy, rad, (x, y) -> cv.mix(x, y, neb, 0.28f * (float) (1 - Math.hypot(x - cx, y - cy) / (rad + 0.5))));
+                            }
+                        }
+                        int n = area(f) / (mem ? 40 : 60);
+                        int[] stars = {0xFFFFFF, 0xDDE8FF, 0xC8D8FF, 0xFFF4D0};
+                        for (int i = 0; i < n; i++) {
+                            int x = rx(r, f), y = ry(r, f);
+                            int s = stars[r.nextInt(stars.length)];
+                            cv.mix(x, y, s, 1f);
+                            cv.glow(x, y, mul(s, 0.75f));
+                            if (r.nextInt(6) == 0) {
+                                for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                                    if (f.contains(x + d[0], y + d[1])) {
+                                        cv.mix(x + d[0], y + d[1], s, 0.5f);
+                                        cv.glow(x + d[0], y + d[1], mul(s, 0.3f));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                case "twin_fire" -> {
+                    if ((b || head) && side) {
+                        // Flame tongues rising from the belly line.
+                        for (int a = 0; a < L; a += 3 + r.nextInt(3)) {
+                            int height = (int) (C * (0.35 + r.nextDouble() * 0.4));
+                            for (int k = 0; k < height; k++) {
+                                int c = C - 1 - k;
+                                int aa = Math.min(L - 1, Math.max(0, a + (int) Math.round(Math.sin(k * 0.9 + a) * 0.8)));
+                                float t = (float) k / Math.max(1, height);
+                                cv.mix(f.px(aa, c), f.py(aa, c), lerp(0xFFD34A, 0xFF5A14, t), 0.75f * (1 - t * 0.5f));
+                                if (k < height / 2) cv.glow(f.px(aa, c), f.py(aa, c), 0x7A2600);
+                            }
+                        }
+                    }
+                    if (b && top) {
+                        for (int a = 0; a < L; a++) cv.mix(f.px(a, C / 2), f.py(a, C / 2), 0xFF7A1E, 0.7f);
+                    }
+                }
+                case "twin_frost" -> {
+                    if (((b || head) && (side || top)) || mem) {
+                        int n = Math.max(1, area(f) / (mem ? 160 : 60));
+                        for (int i = 0; i < n; i++) {
+                            int x = rx(r, f), y = ry(r, f);
+                            boolean diag = r.nextBoolean();
+                            for (int k = -1; k <= 1; k++) {
+                                int px = x + k, py = diag ? y + k : y;
+                                int qx = diag ? x + k : x, qy = diag ? y - k : y + k;
+                                if (f.contains(px, py)) { cv.mix(px, py, 0xE6FBFF, 0.85f); cv.glow(px, py, 0x2A6A80); }
+                                if (f.contains(qx, qy)) { cv.mix(qx, qy, 0xE6FBFF, 0.85f); cv.glow(qx, qy, 0x2A6A80); }
+                            }
+                        }
+                    }
+                    if (b && side) {
+                        for (int a = 0; a < L; a++) cv.mix(f.px(a, 0), f.py(a, 0), 0xDDF6FF, 0.6f); // rime along the spine edge
+                    }
+                }
+                default -> {
+                }
+            }
+        }
+    }
+
+    /** Elements with patterned skins (Matrix keeps its code rain). */
+    static final Set<String> PATTERNED = Set.of("blossom", "tide", "dune", "cinder", "echo", "tempest", "eclipse", "aurum", "starfall");
+
+    /** Paints the plain recolors (base, sleeping, eyes) of one color in place, for every stage. */
+    static void patternColor(ElementSpec e, ColorSpec c) throws IOException {
+        String famDir = "textures/models/" + e.family + "dragon/";
+        for (int stage = 1; stage <= 5; stage++) {
+            String base = "textures/models/dragon/" + e.id + "/" + c.color + "_" + stage;
+            BufferedImage eyesSrc = readIaf(famDir + c.src + "_" + stage + "_eyes.png");
+            BufferedImage glow = readOut(base + "_eyes.png");
+            for (String suffix : new String[]{"", "_sleeping"}) {
+                BufferedImage img = readOut(base + suffix + ".png");
+                Canvas cv = new Canvas(img, suffix.isEmpty() ? glow : null, eyesSrc, (e.id + c.color).hashCode());
+                paintPattern(e.id, cv, faces(e.family, img.getWidth()));
+                write(img, base + suffix + ".png");
+            }
+            write(glow, base + "_eyes.png");
+        }
+    }
+
+    static BufferedImage argb(BufferedImage in) {
+        BufferedImage copy = new BufferedImage(in.getWidth(), in.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        copy.getGraphics().drawImage(in, 0, 0, null);
+        return copy;
+    }
+
+    static BufferedImage readOut(String rel) throws IOException {
+        return argb(ImageIO.read(OUT.resolve(rel).toFile()));
+    }
+
+    static BufferedImage readIaf(String rel) throws IOException {
+        return argb(ImageIO.read(IAF.resolve(rel).toFile()));
+    }
+
+    // ---------------------------------------------------------------------------------------------- Black Frost
+    /** Black Frost, the undead dragon: rotting hide over exposed ribs and spine, a bare skull, torn wings and glowing frost cracks. */
+    static int blackFrost() throws IOException {
+        BufferedImage img = readIaf("textures/models/dread/black_frost.png");
+        BufferedImage eyes = readIaf("textures/models/dread/black_frost_eyes.png");
+        BufferedImage glow = readIaf("textures/models/dread/black_frost_eyes.png");
+        Canvas cv = new Canvas(img, glow, eyes, 0xB1ACF205L);
+        Random r = cv.rnd;
+        List<FR> faces = faces("ice", img.getWidth());
+        int bone = 0xD9D3C1, boneShade = 0x9C9584, rot = 0x161B1F, socket = 0x07090B;
+        Set<Integer> torn = new HashSet<>();
+        Set<String> holed = new HashSet<>();
+        for (FR f : faces) {
+            int L = f.along(), C = f.across();
+            if (L <= 0 || C <= 0) continue;
+            boolean side = flank(f);
+            switch (f.group) {
+                case "trunk" -> {
+                    if (side) {
+                        // Exposed ribs over dark, rotting hide.
+                        for (int a = 0; a < L; a++) for (int c = 0; c < C; c++) {
+                            int x = f.px(a, c), y = f.py(a, c);
+                            cv.mix(x, y, rot, 0.55f);
+                            double bend = Math.sin((double) c / C * Math.PI) * 1.2;
+                            int ph = (int) Math.floor(a + bend) % 5;
+                            if (c > C * 0.12 && c < C * 0.88 && ph < 2) {
+                                float edge = (float) Math.abs(c - C / 2.0) / (C / 2f);
+                                cv.mix(x, y, lerp(bone, boneShade, edge * 0.8f + (ph == 1 ? 0.25f : 0f)), 0.92f);
+                            }
+                        }
+                        // Frost glowing between the ribs.
+                        for (int i = 0; i < Math.max(2, area(f) / 90); i++) {
+                            walk(cv, f, 4 + r.nextInt(8), Math.PI / 2 + (r.nextDouble() - 0.5), 0.9, (x, y) -> {
+                                if ((cv.get(x, y) & 0xFF) < 0x70) {
+                                    cv.mix(x, y, 0x9FE6F5, 0.85f);
+                                    cv.glow(x, y, 0x3FA8C8);
+                                }
+                            });
+                        }
+                    } else if (f.face == Face.TOP || f.face == Face.BOTTOM) {
+                        spine(cv, f, bone, boneShade, rot, f.face == Face.BOTTOM);
+                    }
+                }
+                case "neck", "tail" -> {
+                    if (f.face == Face.TOP || f.face == Face.BOTTOM) {
+                        spine(cv, f, bone, boneShade, rot, f.face == Face.BOTTOM);
+                    } else if (side) {
+                        for (int a = 0; a < L; a++) for (int c = 0; c < C; c++) {
+                            int x = f.px(a, c), y = f.py(a, c);
+                            cv.mix(x, y, rot, 0.45f);
+                            if (c == C / 2 || c == C / 2 - 1) cv.mix(x, y, a % 4 == 3 ? boneShade : bone, 0.85f);
+                        }
+                        for (int i = 0; i < Math.max(1, area(f) / 120); i++) {
+                            walk(cv, f, 3 + r.nextInt(6), r.nextDouble() * 6.3, 1.2, (x, y) -> {
+                                cv.mix(x, y, 0x9FE6F5, 0.8f);
+                                cv.glow(x, y, 0x3FA8C8);
+                            });
+                        }
+                    }
+                }
+                case "head" -> {
+                    // A bare skull: bone over the original shading, cracked.
+                    for (int y = f.y; y < f.y + f.h; y++) for (int x = f.x; x < f.x + f.w; x++) {
+                        if (!cv.ok(x, y)) continue;
+                        int c = cv.get(x, y);
+                        float l = (((c >> 16) & 255) * 0.3f + ((c >> 8) & 255) * 0.59f + (c & 255) * 0.11f) / 255f;
+                        cv.mix(x, y, mul(bone, 0.7f + l * 0.6f), 0.85f);
+                    }
+                    for (int i = 0; i < Math.max(1, area(f) / 70); i++) walk(cv, f, 3 + r.nextInt(5), r.nextDouble() * 6.3, 1.5, (x, y) -> cv.mix(x, y, 0x3A3530, 0.8f));
+                }
+                case "limb" -> {
+                    for (int y = f.y; y < f.y + f.h; y++) for (int x = f.x; x < f.x + f.w; x++) cv.mix(x, y, rot, 0.4f);
+                    if (side || f.face == Face.FRONT) {
+                        for (int a = 0; a < L; a++) cv.mix(f.px(a, C / 2), f.py(a, C / 2), bone, 0.7f);
+                    }
+                }
+                case "finger" -> {
+                    for (int y = f.y; y < f.y + f.h; y++) for (int x = f.x; x < f.x + f.w; x++) cv.mix(x, y, bone, 0.6f);
+                }
+                case "membrane" -> {
+                    // Dead, grey-blue skin with dark veins, torn through with holes and ragged edges.
+                    // (Several membranes share texels: each pixel is treated once.)
+                    for (int y = f.y; y < f.y + f.h; y++) for (int x = f.x; x < f.x + f.w; x++) {
+                        if (!cv.ok(x, y) || !torn.add(y * cv.w + x)) continue;
+                        int c = cv.get(x, y);
+                        float l = (((c >> 16) & 255) * 0.3f + ((c >> 8) & 255) * 0.59f + (c & 255) * 0.11f) / 255f;
+                        cv.img.setRGB(x, y, (cv.img.getRGB(x, y) & 0xFF000000) | mul(0x56646C, 0.6f + l * 0.6f));
+                    }
+                    for (int i = 0; i < Math.max(2, area(f) / 500); i++) walk(cv, f, 20 + r.nextInt(30), r.nextDouble() * 6.3, 0.5, (x, y) -> cv.mix(x, y, 0x1C2328, 0.7f));
+                    if (!holed.add(f.x + "," + f.w + "," + f.face)) break;
+                    for (int i = 0; i < Math.max(1, area(f) / 3000); i++) {
+                        dot(cv, f, rx(r, f), ry(r, f), 1.5 + r.nextDouble() * 2.5, cv::cut);
+                    }
+                    for (int pass = 0; pass < 1; pass++) {
+                        List<int[]> tear = new ArrayList<>();
+                        for (int y = f.y; y < f.y + f.h; y++) for (int x = f.x; x < f.x + f.w; x++) {
+                            if (!cv.ok(x, y)) continue;
+                            boolean edge = false;
+                            for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                                int nx = x + d[0], ny = y + d[1];
+                                if (f.contains(nx, ny) && nx < cv.w && ny < cv.h && (cv.img.getRGB(nx, ny) >>> 24) == 0) edge = true;
+                            }
+                            if (edge && r.nextInt(5) == 0) tear.add(new int[]{x, y});
+                        }
+                        for (int[] t : tear) cv.cut(t[0], t[1]);
+                    }
+                }
+                default -> {
+                }
+            }
+        }
+        // Dark sockets right around each eye.
+        for (int y = 0; y < cv.h; y++) for (int x = 0; x < cv.w; x++) {
+            if (!cv.protect[y * cv.w + x] || (eyes.getRGB(x, y) >>> 24) > 0) continue;
+            if ((img.getRGB(x, y) >>> 24) > 0) img.setRGB(x, y, (img.getRGB(x, y) & 0xFF000000) | socket);
+        }
+        write(img, "textures/models/dragon/black_frost/black_frost.png");
+        write(glow, "textures/models/dragon/black_frost/black_frost_eyes.png");
+        return 2;
+    }
+
+    static void spine(Canvas cv, FR f, int bone, int shade, int rot, boolean sternum) {
+        int L = f.along(), C = f.across();
+        int half = Math.max(1, C / (sternum ? 4 : 3));
+        for (int a = 0; a < L; a++) for (int c = 0; c < C; c++) {
+            int x = f.px(a, c), y = f.py(a, c);
+            cv.mix(x, y, rot, 0.5f);
+            if (Math.abs(c - C / 2.0) <= half) {
+                int ph = a % 4;
+                if (ph != 3) cv.mix(x, y, ph == 0 ? bone : lerp(bone, shade, 0.35f), 0.9f);
+            }
+        }
+    }
+
+    // ---------------------------------------------------------------------------------------------- Twinfang
+    /** Frost-side tints for Twinfang's colors (the fire side is the color's own tint). */
+    static final Map<String, Tint> TWIN_FROST = Map.of(
+        "solstice", tint(212, 0.75f, 1.15f), "equinox", tint(182, 0.6f, 1.45f),
+        "ashrime", tint(200, 0.12f, 2.3f), "aurora", tint(272, 0.55f, 1.25f));
+    static final Tint TWIN_FIRE_EYES = tint(28, 1.0f, 1.6f);
+    static final Tint TWIN_FROST_EYES = tint(190, 0.9f, 1.8f);
+
+    /** Recolors an Ice and Fire texture in memory. */
+    static BufferedImage recolorImage(String src, Tint t) throws IOException {
+        Path tmpDir = Files.createTempDirectory("texgen");
+        Path keep = OUT;
+        try {
+            OUT = tmpDir;
+            recolor(src, "t.png", t);
+            return readOut("t.png");
+        } finally {
+            OUT = keep;
+            Files.deleteIfExists(tmpDir.resolve("t.png"));
+            Files.deleteIfExists(tmpDir);
+        }
+    }
+
+    /**
+     * Twinfang skins: the body is split down the middle, fire on its left half and frost on its right; each of the two
+     * heads gets a whole skin (fire in the main texture, frost in the _frost texture); the wings fade from fire at the
+     * shoulder to frost at the tip.
+     */
+    static int twinfang(ElementSpec e, ColorSpec c) throws IOException {
+        String famDir = "textures/models/" + e.family + "dragon/";
+        String dir = "textures/models/dragon/" + e.id + "/";
+        Tint frostTint = TWIN_FROST.get(c.color);
+        int count = 0;
+        for (int stage = 1; stage <= 5; stage++) {
+            BufferedImage eyesSrc = readIaf(famDir + c.src + "_" + stage + "_eyes.png");
+            BufferedImage fireGlow = recolorImage(famDir + c.src + "_" + stage + "_eyes.png", TWIN_FIRE_EYES);
+            BufferedImage frostGlow = recolorImage(famDir + c.src + "_" + stage + "_eyes.png", TWIN_FROST_EYES);
+            for (String suffix : new String[]{"", "_sleeping"}) {
+                BufferedImage fire = recolorImage(famDir + c.src + "_" + stage + suffix + ".png", c.tint);
+                BufferedImage frost = recolorImage(famDir + c.src + "_" + stage + suffix + ".png", frostTint);
+                List<FR> faces = faces(e.family, fire.getWidth());
+                long seed = (e.id + c.color).hashCode();
+                paintPattern("twin_fire", new Canvas(fire, suffix.isEmpty() ? fireGlow : null, eyesSrc, seed), faces);
+                paintPattern("twin_frost", new Canvas(frost, suffix.isEmpty() ? frostGlow : null, eyesSrc, seed + 1), faces);
+                BufferedImage body = argb(fire);
+                for (FR f : faces) {
+                    boolean split = f.group.equals("trunk") || f.group.equals("tail");
+                    for (int y = f.y; y < f.y + f.h && y < body.getHeight(); y++) for (int x = f.x; x < f.x + f.w && x < body.getWidth(); x++) {
+                        boolean frostHalf = split && switch (f.face) {
+                            case EAST -> true;
+                            case TOP, BOTTOM, FRONT -> x - f.x >= f.w / 2;
+                            case BACK -> x - f.x < f.w / 2;
+                            default -> false;
+                        };
+                        if (frostHalf) {
+                            body.setRGB(x, y, frost.getRGB(x, y));
+                        } else if (f.group.equals("membrane") && (fire.getRGB(x, y) >>> 24) > 0) {
+                            float t = (float) (x - f.x) / Math.max(1, f.w);
+                            body.setRGB(x, y, (fire.getRGB(x, y) & 0xFF000000) | lerp(fire.getRGB(x, y) & 0xFFFFFF, frost.getRGB(x, y) & 0xFFFFFF, t));
+                        }
+                    }
+                }
+                write(body, dir + c.color + "_" + stage + suffix + ".png");
+                write(frost, dir + c.color + "_" + stage + suffix + "_frost.png");
+                count += 2;
+            }
+            write(fireGlow, dir + c.color + "_" + stage + "_eyes.png");
+            write(frostGlow, dir + c.color + "_" + stage + "_eyes_frost.png");
+            count += 2;
+        }
+        // The male overlay for the frost head, and two-tone eggs.
+        count += recolor(famDir + "male_" + c.src + ".png", dir + "male_" + c.color + "_frost.png", frostTint);
+        for (String[] egg : new String[][]{{famDir + "egg_" + c.src + ".png", dir + "egg_" + c.color + ".png"},
+            {"textures/item/dragonegg_" + c.src + ".png", "textures/item/" + c.color + "_dragon_egg.png"}}) {
+            BufferedImage fire = recolorImage(egg[0], c.tint);
+            BufferedImage frost = recolorImage(egg[0], frostTint);
+            for (int y = 0; y < fire.getHeight(); y++) for (int x = fire.getWidth() / 2; x < fire.getWidth(); x++) fire.setRGB(x, y, frost.getRGB(x, y));
+            write(fire, egg[1]);
+        }
+        return count;
     }
 
     static void copy(String src, String dst) throws IOException {

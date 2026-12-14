@@ -32,6 +32,8 @@ minecraft {
         client {
             // Dev aid: gradlew runClient -Pautoshot=true takes screenshots of the expansion's places and quits.
             property 'iafexpansion.autoshot', project.findProperty('autoshot') ?: 'false'
+            // gradlew runClient -Pplay=dread opens a test world and sends you into the Dread Lands.
+            property 'iafexpansion.play', project.findProperty('play') ?: ''
         }
         server {
             args '--nogui'

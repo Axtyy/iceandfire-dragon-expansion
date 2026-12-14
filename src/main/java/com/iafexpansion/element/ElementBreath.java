@@ -156,6 +156,15 @@ public final class ElementBreath {
             }
             case BLACK_FROST -> EntityDataProvider.getCapability(target).ifPresent(data -> data.frozenData.setFrozen(target, 60 * stage * scale));
             case MATRIX -> target.addEffect(new MobEffectInstance(ModEffects.GLITCHED.get(), (60 + stage * 20) * scale, 0));
+            case TWINFANG -> {
+                // One head burns, the other freezes: each hit is one or the other.
+                if (target.getRandom().nextBoolean()) {
+                    target.setSecondsOnFire((3 + stage * 2) * scale);
+                } else {
+                    target.clearFire();
+                    EntityDataProvider.getCapability(target).ifPresent(data -> data.frozenData.setFrozen(target, 30 * stage * scale));
+                }
+            }
             case STARFALL -> {
                 target.addEffect(new MobEffectInstance(MobEffects.GLOWING, (120 + stage * 40) * scale, 0));
                 target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 20, 0));
@@ -286,6 +295,15 @@ public final class ElementBreath {
             }
             case BLACK_FROST -> IafDragonDestructionManager.transformBlockIce(in);
             case MATRIX -> in; // code rain leaves the world alone
+            case TWINFANG -> {
+                if (random.nextBoolean()) {
+                    if (soil) yield Blocks.NETHERRACK.defaultBlockState();
+                    if (stone) yield random.nextInt(4) == 0 ? Blocks.MAGMA_BLOCK.defaultBlockState() : Blocks.BLACKSTONE.defaultBlockState();
+                    if (plant || in.is(Blocks.SNOW)) yield Blocks.AIR.defaultBlockState();
+                    yield in;
+                }
+                yield IafDragonDestructionManager.transformBlockIce(in);
+            }
             case STARFALL -> in; // starfire itself does not change blocks; its charges blast craters
         };
     }
@@ -353,6 +371,7 @@ public final class ElementBreath {
             case BLACK_FROST -> ParticleTypes.SNOWFLAKE;
             case MATRIX -> new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.2F, 1.0F, 0.4F), 1.3F);
             case STARFALL -> ParticleTypes.END_ROD;
+            case TWINFANG -> ParticleTypes.FLAME;
         };
     }
 
@@ -369,6 +388,7 @@ public final class ElementBreath {
             case BLACK_FROST -> ParticleTypes.SOUL;
             case MATRIX -> ParticleTypes.HAPPY_VILLAGER;
             case STARFALL -> ParticleTypes.FIREWORK;
+            case TWINFANG -> ParticleTypes.SNOWFLAKE;
         };
     }
 
@@ -385,6 +405,7 @@ public final class ElementBreath {
             case BLACK_FROST -> SoundEvents.GLASS_BREAK;
             case MATRIX -> SoundEvents.NOTE_BLOCK_BIT.value();
             case STARFALL -> SoundEvents.AMETHYST_BLOCK_RESONATE;
+            case TWINFANG -> SoundEvents.FIRECHARGE_USE;
         };
     }
 
@@ -414,6 +435,7 @@ public final class ElementBreath {
             case BLACK_FROST -> Blocks.BLUE_ICE.defaultBlockState();
             case MATRIX -> Blocks.EMERALD_BLOCK.defaultBlockState();
             case STARFALL -> Blocks.GLOWSTONE.defaultBlockState();
+            case TWINFANG -> Blocks.MAGMA_BLOCK.defaultBlockState();
         };
     }
 }

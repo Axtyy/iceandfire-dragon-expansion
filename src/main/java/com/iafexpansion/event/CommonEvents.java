@@ -209,6 +209,10 @@ public final class CommonEvents {
                 // Full set: immune to glitches.
                 player.removeEffect(ModEffects.GLITCHED.get());
             }
+            case TWINFANG -> {
+                effect(player, MobEffects.FIRE_RESISTANCE, 0);
+                player.setTicksFrozen(0);
+            }
             case STARFALL -> {
                 effect(player, MobEffects.NIGHT_VISION, 0);
                 if (player.isShiftKeyDown() && !player.onGround()) {

@@ -116,6 +116,7 @@ public final class ElementDragonHelper {
             case TIDE -> stack.is(ItemTags.FISHES);
             case DUNE -> stack.is(Items.RABBIT) || stack.is(Items.COOKED_RABBIT);
             case CINDER -> stack.is(Items.MAGMA_CREAM);
+            case TWINFANG -> stack.is(Items.MAGMA_CREAM) || stack.is(Items.SNOWBALL);
             case ECHO -> stack.is(Items.ECHO_SHARD);
             case TEMPEST -> stack.is(Items.PHANTOM_MEMBRANE);
             case ECLIPSE -> stack.is(Items.INK_SAC) || stack.is(Items.GLOW_INK_SAC);
@@ -158,6 +159,7 @@ public final class ElementDragonHelper {
         }
         return switch (e) {
             case CINDER -> source.is(DamageTypeTags.IS_FIRE);
+            case TWINFANG -> source.is(DamageTypeTags.IS_FIRE) || source.is(DamageTypeTags.IS_FREEZING);
             case TIDE -> source.is(DamageTypes.DROWN);
             case TEMPEST, STARFALL -> source.is(DamageTypeTags.IS_FALL);
             case ECHO -> source.is(DamageTypes.SONIC_BOOM);

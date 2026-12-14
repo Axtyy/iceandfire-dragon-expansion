@@ -68,6 +68,18 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
 
     /** Builds the roost at an exact spot, skipping the spawn chance (used by tests). Origin is the top ground block. */
     public boolean generate(WorldGenLevel level, BlockPos origin, RandomSource random) {
+        if (this.element == DragonElement.TWINFANG) {
+            TWIN_SPLIT.set(origin.getX());
+            try {
+                return this.generateRoost(level, origin, random);
+            } finally {
+                TWIN_SPLIT.remove();
+            }
+        }
+        return this.generateRoost(level, origin, random);
+    }
+
+    private boolean generateRoost(WorldGenLevel level, BlockPos origin, RandomSource random) {
         boolean male = random.nextBoolean();
         if (this.underground()) {
             int radius = 9 + random.nextInt(6);
@@ -108,7 +120,27 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
     }
 
     private static boolean set(WorldGenLevel level, BlockPos pos, BlockState state) {
+        Integer split = TWIN_SPLIT.get();
+        if (split != null && pos.getX() >= split) {
+            state = frostSide(state);
+        }
         return canWrite(level, pos) && level.setBlock(pos, state, 2);
+    }
+
+    /** While a Twinfang roost generates: the x from which its blocks turn to their frozen half (per thread: features run in parallel). */
+    private static final ThreadLocal<Integer> TWIN_SPLIT = new ThreadLocal<>();
+
+    /** The frozen twin of a volcanic block, for the cold half of a Twinfang roost. */
+    private static BlockState frostSide(BlockState state) {
+        if (state.is(Blocks.NETHERRACK)) return Blocks.SNOW_BLOCK.defaultBlockState();
+        if (state.is(Blocks.BLACKSTONE)) return Blocks.PACKED_ICE.defaultBlockState();
+        if (state.is(Blocks.POLISHED_BLACKSTONE_BRICKS)) return Blocks.PACKED_ICE.defaultBlockState();
+        if (state.is(Blocks.MAGMA_BLOCK)) return Blocks.BLUE_ICE.defaultBlockState();
+        if (state.is(Blocks.BASALT)) return Blocks.PACKED_ICE.defaultBlockState();
+        if (state.getBlock() == IafBlockRegistry.GOLD_PILE.get()) {
+            return IafBlockRegistry.SILVER_PILE.get().defaultBlockState().setValue(BlockGoldPile.LAYERS, state.getValue(BlockGoldPile.LAYERS));
+        }
+        return state;
     }
 
     /** The worldgen-only heightmap is valid while a chunk generates; outside world generation use the live one. */
@@ -215,6 +247,12 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
                 else if (stone) out = Blocks.SANDSTONE;
                 else if (wood || plant) out = Blocks.AIR;
             }
+            case TWINFANG -> {
+                if (grass || path || dirt) out = Blocks.NETHERRACK;
+                else if (gravel || stone) out = Blocks.BLACKSTONE;
+                else if (cobble) out = Blocks.POLISHED_BLACKSTONE_BRICKS;
+                else if (wood || plant || state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.POWDER_SNOW)) out = state.is(Blocks.SNOW_BLOCK) ? Blocks.NETHERRACK : Blocks.AIR;
+            }
             case CINDER -> {
                 if (grass || path || dirt) out = Blocks.NETHERRACK;
                 else if (gravel) out = Blocks.BLACKSTONE;
@@ -255,7 +293,7 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             case BLOSSOM -> Blocks.FLOWERING_AZALEA_LEAVES;
             case TIDE -> Blocks.PRISMARINE;
             case DUNE -> Blocks.SANDSTONE;
-            case CINDER -> Blocks.MAGMA_BLOCK;
+            case CINDER, TWINFANG -> Blocks.MAGMA_BLOCK;
             case TEMPEST -> Blocks.PACKED_ICE;
             case ECLIPSE -> Blocks.CRYING_OBSIDIAN;
             case STARFALL -> Blocks.AMETHYST_BLOCK;
@@ -305,6 +343,13 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             }
             case TEMPEST -> {
                 if (base.is(Blocks.SNOW_BLOCK) && random.nextInt(3) == 0) {
+                    set(level, above, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + random.nextInt(2)));
+                }
+            }
+            case TWINFANG -> {
+                if (base.is(Blocks.NETHERRACK) && random.nextInt(10) == 0) {
+                    set(level, ground, Blocks.MAGMA_BLOCK.defaultBlockState());
+                } else if (base.is(Blocks.SNOW_BLOCK) && random.nextInt(3) == 0) {
                     set(level, above, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + random.nextInt(2)));
                 }
             }

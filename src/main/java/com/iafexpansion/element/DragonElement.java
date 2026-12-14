@@ -10,7 +10,7 @@ import net.minecraft.world.damagesource.DamageType;
 import java.util.Locale;
 
 /**
- * The nine new dragons. Each one reuses an Ice and Fire model family and has up to four color variants.
+ * The new dragons. Each one reuses an Ice and Fire model family and has up to four color variants.
  */
 public enum DragonElement {
     BLOSSOM(ModelFamily.FIRE, ChatFormatting.LIGHT_PURPLE, 0xF48FC0, 0x7A2E55, true,
@@ -34,7 +34,10 @@ public enum DragonElement {
     MATRIX(ModelFamily.LIGHTNING, ChatFormatting.GREEN, 0x0B0F0B, 0x33FF66, true,
         "code", "amber", "cyan", "static"),
     STARFALL(ModelFamily.LIGHTNING, ChatFormatting.LIGHT_PURPLE, 0x1B1F4A, 0xC8D8FF, true,
-        "nebula", "comet", "meteor", "eventide");
+        "nebula", "comet", "meteor", "eventide"),
+    /** Two heads: one breathes fire, the other frost. */
+    TWINFANG(ModelFamily.FIRE, ChatFormatting.RED, 0xB3261E, 0x5BC8F5, true,
+        "solstice", "equinox", "ashrime", "aurora");
 
     public final ModelFamily family;
     public final ChatFormatting textColor;
@@ -102,6 +105,7 @@ public enum DragonElement {
             case BLACK_FROST -> BLOSSOM;
             case MATRIX -> ECHO;
             case STARFALL -> ECLIPSE;
+            case TWINFANG -> TIDE;
         };
     }
 

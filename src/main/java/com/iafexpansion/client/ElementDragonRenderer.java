@@ -34,6 +34,9 @@ public class ElementDragonRenderer extends RenderDragonBase {
         this.addLayer(new ElementEyesLayer(this, element));
         // The Dread Queen rides Black Frost instead of being carried as prey.
         this.addLayer(new LayerDragonRider(this, element == DragonElement.BLACK_FROST));
+        if (element == DragonElement.TWINFANG) {
+            this.addLayer(new TwinHeadsLayer(this));
+        }
     }
 
     public static String familyFolder(DragonElement element) {
@@ -47,11 +50,28 @@ public class ElementDragonRenderer extends RenderDragonBase {
     @NotNull
     @Override
     public ResourceLocation getTextureLocation(EntityDragonBase dragon) {
+        return this.texture(dragon, false);
+    }
+
+    /** Twinfang's frost head skin. */
+    public ResourceLocation getFrostTexture(EntityDragonBase dragon) {
+        return this.texture(dragon, true);
+    }
+
+    /** The glowing-eyes texture (Twinfang's frost head has its own). */
+    public ResourceLocation getEyesTexture(EntityDragonBase dragon, boolean frost) {
+        int stage = Math.max(1, Math.min(5, dragon.getDragonStage()));
+        String color = this.element.color(dragon.getVariant());
+        return this.textureCache.computeIfAbsent("eyes" + color + stage + frost, k -> new ResourceLocation(IafExpansion.MODID,
+            "textures/models/dragon/" + this.element.id() + "/" + color + "_" + stage + "_eyes" + (frost ? "_frost" : "") + ".png"));
+    }
+
+    private ResourceLocation texture(EntityDragonBase dragon, boolean frost) {
         int stage = Math.max(1, Math.min(5, dragon.getDragonStage()));
         boolean skeleton = dragon.isModelDead() && dragon.getDeathStage() >= dragon.getAgeInDays() / 5 / 2;
         boolean sleepy = dragon.isModelDead() || dragon.isSleeping() || dragon.isBlinking();
         String color = this.element.color(dragon.getVariant());
-        String key = color + stage + skeleton + sleepy + dragon.isMale();
+        String key = color + stage + skeleton + sleepy + dragon.isMale() + (frost ? "frost" : "");
         ResourceLocation cached = this.textureCache.get(key);
         if (cached != null) {
             return cached;
@@ -60,14 +80,14 @@ public class ElementDragonRenderer extends RenderDragonBase {
         if (skeleton) {
             base = "iceandfire:textures/models/" + familyFolder(this.element) + "_skeleton_" + stage + ".png";
         } else if (this.element == DragonElement.BLACK_FROST) {
-            base = "iceandfire:textures/models/dread/black_frost.png";
+            base = IafExpansion.MODID + ":textures/models/dragon/black_frost/black_frost.png";
         } else {
-            base = IafExpansion.MODID + ":textures/models/dragon/" + this.element.id() + "/" + color + "_" + stage + (sleepy ? "_sleeping" : "") + ".png";
+            base = IafExpansion.MODID + ":textures/models/dragon/" + this.element.id() + "/" + color + "_" + stage + (sleepy ? "_sleeping" : "") + (frost ? "_frost" : "") + ".png";
         }
         List<String> layers = new ArrayList<>();
         layers.add(base);
         if (dragon.isMale() && !skeleton && this.element != DragonElement.BLACK_FROST) {
-            layers.add(IafExpansion.MODID + ":textures/models/dragon/" + this.element.id() + "/male_" + color + ".png");
+            layers.add(IafExpansion.MODID + ":textures/models/dragon/" + this.element.id() + "/male_" + color + (frost ? "_frost" : "") + ".png");
         }
         ResourceLocation location = new ResourceLocation(IafExpansion.MODID, "dragon_texture/" + this.element.id() + "/" + key.toLowerCase());
         Minecraft.getInstance().getTextureManager().register(location, new ArrayLayeredTexture(layers));
@@ -93,7 +113,18 @@ public class ElementDragonRenderer extends RenderDragonBase {
             pose.pushPose();
             pose.translate(0.0, -dragon.getRenderSize() * 0.12, 0.0);
         }
-        super.render(dragon, yaw, partialTicks, pose, buffer, light);
+        // Twinfang: hide the single neck while the body renders; TwinHeadsLayer draws two.
+        com.github.alexthe666.citadel.client.model.AdvancedModelBox neck = this.element == DragonElement.TWINFANG ? TwinHeadsLayer.neck(this.getModel()) : null;
+        if (neck != null) {
+            neck.showModel = false;
+        }
+        try {
+            super.render(dragon, yaw, partialTicks, pose, buffer, light);
+        } finally {
+            if (neck != null) {
+                neck.showModel = true; // the model is shared with every other fire dragon
+            }
+        }
         if (buried) {
             pose.popPose();
         }

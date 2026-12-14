@@ -685,6 +685,41 @@ public class ExpansionGameTests {
         helper.succeed();
     }
 
+    /** Twinfang roosts are split: volcanic on one half, frozen on the other; its eggs need fire and ice together. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void twinfangRoostAndEgg(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos origin = helper.absolutePos(new BlockPos(8, 1, 8));
+        for (BlockPos p : BlockPos.betweenClosed(origin.offset(-16, -1, -16), origin.offset(16, -1, 16))) {
+            level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        }
+        ElementRoostFeature roost = (ElementRoostFeature) ModFeatures.ROOSTS.get(DragonElement.TWINFANG).get();
+        helper.assertTrue(roost.generate(level, origin.below(), level.getRandom()), "Twinfang roost did not generate");
+        int hotWest = 0, coldWest = 0, hotEast = 0, coldEast = 0, gold = 0, silver = 0;
+        for (BlockPos p : BlockPos.betweenClosed(origin.offset(-22, -6, -22), origin.offset(22, 8, 22))) {
+            BlockState state = level.getBlockState(p);
+            boolean hot = state.is(Blocks.NETHERRACK) || state.is(Blocks.MAGMA_BLOCK) || state.is(Blocks.BLACKSTONE);
+            boolean cold = state.is(Blocks.SNOW_BLOCK) || state.is(Blocks.PACKED_ICE) || state.is(Blocks.BLUE_ICE);
+            if (p.getX() < origin.getX()) { if (hot) hotWest++; if (cold) coldWest++; } else { if (hot) hotEast++; if (cold) coldEast++; }
+            if (state.is(com.github.alexthe666.iceandfire.block.IafBlockRegistry.GOLD_PILE.get())) gold++;
+            if (state.is(com.github.alexthe666.iceandfire.block.IafBlockRegistry.SILVER_PILE.get())) silver++;
+        }
+        IafExpansion.LOGGER.info("[gametest] twinfang roost: west hot {} cold {}, east hot {} cold {}, gold {} silver {}", hotWest, coldWest, hotEast, coldEast, gold, silver);
+        helper.assertTrue(hotWest > 100 && coldEast > 100, "the roost is not volcanic on one side and frozen on the other");
+        helper.assertTrue(coldWest == 0 && hotEast == 0, "the two halves are mixed");
+        var dragons = level.getEntitiesOfClass(EntityDragonBase.class, new AABB(origin).inflate(24));
+        helper.assertTrue(dragons.stream().anyMatch(d -> d instanceof IElementDragon ie && ie.getElement() == DragonElement.TWINFANG), "no Twinfang at its roost");
+        dragons.forEach(net.minecraft.world.entity.Entity::discard);
+
+        BlockPos nest = helper.absolutePos(new BlockPos(3, 2, 3));
+        helper.assertFalse(ElementEgg.twinNest(level, nest), "egg would hatch without fire and ice");
+        level.setBlock(nest.offset(1, -1, 0), Blocks.MAGMA_BLOCK.defaultBlockState(), 2);
+        helper.assertFalse(ElementEgg.twinNest(level, nest), "egg would hatch with fire alone");
+        level.setBlock(nest.offset(-1, -1, 0), Blocks.PACKED_ICE.defaultBlockState(), 2);
+        helper.assertTrue(ElementEgg.twinNest(level, nest), "egg would not hatch with fire and ice");
+        helper.succeed();
+    }
+
     /** A roost generates with converted terrain and a resident dragon of the right element. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void roostGenerates(GameTestHelper helper) {

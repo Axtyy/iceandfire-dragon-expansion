@@ -1,0 +1,11 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "biomesoplenty:volcanic_plains",
+    "biomesoplenty:volcano",
+    "minecraft:snowy_slopes",
+    "minecraft:ice_spikes"
+  ],
+  "features": "iafexpansion:twinfang_roost",
+  "step": "surface_structures"
+}

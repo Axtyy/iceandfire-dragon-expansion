@@ -1,6 +1,6 @@
 # Ice and Fire: Dragon Expansion
 
-A Forge 1.20.1 addon for [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) that adds eleven new dragons, each with its own breath, roosts, eggs, gear and elemental dragonforge.
+A Forge 1.20.1 addon for [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) that adds twelve new dragons, each with its own breath, roosts, eggs, gear and elemental dragonforge.
 
 | Dragon | Where to find it | How the egg hatches |
 |---|---|---|
@@ -14,9 +14,12 @@ A Forge 1.20.1 addon for [Ice and Fire](https://www.curseforge.com/minecraft/mc-
 | **Aurum** | Rare underground gold lairs | Never: tame a sleeping one with gold blocks |
 | **Matrix** | Rare glitched Anomalies anywhere in the Overworld (bullet time, blinks away from attacks) | On a block of redstone |
 | **Starfall** | Roosts in Starfall Meadows in the Aerie; eggs also in Sky Spire chests | At night, height 120+, open sky |
+| **Twinfang** | Two-headed (one fire head, one frost head). Split roosts in Volcanic Plains, Volcanoes (Biomes O' Plenty), Snowy Slopes and Ice Spikes | With both fire and ice within 2 blocks |
 | **Black Frost** | Summoned with a Dread Horn at night, ridden by the Dread Queen | Boss, cannot be tamed |
 
 Roosts only generate in newly explored chunks, at least 800 blocks from world spawn. Eggs come from harvesting the body of an adult female (empty hand) or from breeding two tamed dragons of the same element.
+
+Every dragon has its own patterned skin (petal rosettes, wave bands, desert diamondback stripes, glowing lava cracks and sculk rings, lightning streaks, starfields, gold scales) with markings that glow in the dark. Black Frost is a true undead dragon: exposed ribs and spine, a bare skull, torn wings and glowing frost cracks.
 
 Each element has dragonsteel tools and armor (crafted from dragonsteel made in its elemental dragonforge, which needs that dragon's breath), scale armor, blood, heart and meat. With JEI installed, every egg and drop has an info page explaining how to get it; with Jade installed, looking at any dragon shows its color, stage, gender and owner.
 
@@ -71,7 +74,7 @@ Then, with Java 17:
 ./gradlew runClient            # dev client
 ```
 
-`tools/dimgen.js` (Node.js) regenerates the Dread Lands and Aerie data from vanilla's worldgen files, `tools/datagen.js` regenerates the JSON resources and `tools/TexGen.java` regenerates the placeholder textures from Ice and Fire's (`java tools/TexGen.java <iceandfire assets dir> src/main/resources/assets/iafexpansion`).
+`tools/dimgen.js` (Node.js) regenerates the Dread Lands and Aerie data from vanilla's worldgen files, `tools/datagen.js` regenerates the JSON resources and `tools/TexGen.java` regenerates the textures from Ice and Fire's (patterns are painted per body part using the model UV maps in `tools/dragon_uv/`, made by `tools/uvdump.js`) (`java tools/TexGen.java <iceandfire assets dir> src/main/resources/assets/iafexpansion`).
 
 ## License
 

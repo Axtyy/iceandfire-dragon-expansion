@@ -49,6 +49,10 @@ const ELEMENTS = [
     hatchHint: 'Hatches at night, above height 120, under the open sky', sword: 'Marks targets with Glowing and dazzles them',
     steelArmor: 'Full set: Slow Falling while sneaking in the air, Night Vision', scaleArmor: 'Full set: resists Starfall breath',
     biomes: ['iafexpansion:starfall_meadow'] },
+  { id: 'twinfang', name: 'Twinfang', family: 'fire', hatch: true, colors: ['solstice', 'equinox', 'ashrime', 'aurora'],
+    hatchHint: 'Hatches with both fire (lava, magma, fire or a campfire) and ice (ice or snow) within 2 blocks', sword: 'Each hit either sets the target ablaze or freezes it solid',
+    steelArmor: 'Full set: Fire Resistance, immune to freezing', scaleArmor: 'Full set: resists Twinfang breath',
+    biomes: ['biomesoplenty:volcanic_plains', 'biomesoplenty:volcano', 'minecraft:snowy_slopes', 'minecraft:ice_spikes'] },
 ];
 const FAMILY_SRC = { fire: 'red', ice: 'blue', lightning: 'electric' };
 const FAMILY_FLESH = { fire: 'fire_dragon_flesh', ice: 'ice_dragon_flesh', lightning: 'lightning_dragon_flesh' };

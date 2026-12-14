@@ -101,6 +101,7 @@ public class ElementEgg extends EntityDragonEgg {
             case BLOSSOM -> countFlowers(pos) >= 4;
             case TIDE -> level.getFluidState(pos).is(FluidTags.WATER);
             case DUNE -> level.getBlockState(pos.below()).is(BlockTags.SAND) && level.isDay() && level.canSeeSky(pos);
+            case TWINFANG -> twinNest(level, pos);
             case CINDER -> level.getFluidState(pos).is(FluidTags.LAVA) || level.getBlockState(pos.below()).is(Blocks.MAGMA_BLOCK);
             case ECHO -> level.getBlockState(pos.below()).is(Blocks.SCULK) && level.getMaxLocalRawBrightness(pos) <= 7;
             case TEMPEST -> pos.getY() >= 150 && level.canSeeSky(pos);
@@ -109,6 +110,23 @@ public class ElementEgg extends EntityDragonEgg {
             case STARFALL -> !level.isDay() && pos.getY() >= 120 && level.canSeeSky(pos);
             default -> false;
         };
+    }
+
+    /** Twinfang eggs need both fire (lava, magma, fire, campfire) and ice (ice, snow) within 2 blocks. */
+    public static boolean twinNest(Level level, BlockPos center) {
+        boolean hot = false, cold = false;
+        for (BlockPos p : BlockPos.betweenClosed(center.offset(-2, -1, -2), center.offset(2, 1, 2))) {
+            net.minecraft.world.level.block.state.BlockState s = level.getBlockState(p);
+            if (s.getFluidState().is(FluidTags.LAVA) || s.is(Blocks.MAGMA_BLOCK) || s.is(BlockTags.FIRE) || s.is(BlockTags.CAMPFIRES)) {
+                hot = true;
+            } else if (s.is(BlockTags.ICE) || s.is(BlockTags.SNOW)) {
+                cold = true;
+            }
+            if (hot && cold) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private int countFlowers(BlockPos center) {
