@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "iafexpansion:item/eventide_dragon_egg"
+  }
+}

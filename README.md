@@ -1,6 +1,6 @@
 # Ice and Fire: Dragon Expansion
 
-A Forge 1.20.1 addon for [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) that adds ten new dragons, each with its own breath, roosts, eggs, gear and elemental dragonforge.
+A Forge 1.20.1 addon for [Ice and Fire](https://www.curseforge.com/minecraft/mc-mods/ice-and-fire-dragons) that adds eleven new dragons, each with its own breath, roosts, eggs, gear and elemental dragonforge.
 
 | Dragon | Where to find it | How the egg hatches |
 |---|---|---|
@@ -9,10 +9,11 @@ A Forge 1.20.1 addon for [Ice and Fire](https://www.curseforge.com/minecraft/mc-
 | **Dune** | Roosts in Deserts and Badlands (sleeps buried in sand) | On sand, open sky, by day |
 | **Cinder** | Roosts on the Nether floor | In lava or on magma |
 | **Echo** | Sculk lairs in the Deep Dark | On sculk, light 7 or lower |
-| **Tempest** | Roosts on mountain peaks | At height 150+, open sky |
+| **Tempest** | Roosts on mountain peaks and in the Aerie's Storm Reaches | At height 150+, open sky |
 | **Eclipse** | Roosts in Dark Forests (active at night) | Light level 3 or lower |
 | **Aurum** | Rare underground gold lairs | Never: tame a sleeping one with gold blocks |
 | **Matrix** | Rare glitched Anomalies anywhere in the Overworld (bullet time, blinks away from attacks) | On a block of redstone |
+| **Starfall** | Roosts in Starfall Meadows in the Aerie; eggs also in Sky Spire chests | At night, height 120+, open sky |
 | **Black Frost** | Summoned with a Dread Horn at night, ridden by the Dread Queen | Boss, cannot be tamed |
 
 Roosts only generate in newly explored chunks, at least 800 blocks from world spawn. Eggs come from harvesting the body of an adult female (empty hand) or from breeding two tamed dragons of the same element.
@@ -27,6 +28,16 @@ A frozen dimension under eternal night: Biomes O' Plenty's Dead Forest, Tundra, 
 - **Getting out:** you arrive at a small shrine with a return portal; it takes you back beside the portal you came through.
 - **Rimehold:** the Dread Queen's citadel stands at the centre of the dimension (X 0, Z 0). Walk into its courtyard and the Queen and Black Frost rise to fight. After they fall, Rimehold stays quiet for an hour.
 
+## The Aerie
+
+The Seal Above: an endless sky of floating islands. Biomes O' Plenty's Snowblossom Grove, Auroral Garden, Highland, Mystic Grove, Lavender Field and Jade Cliffs drift beside Cherry Groves and the Aerie's own Starfall Meadows and Storm Reaches.
+
+- **Getting in:** craft a **Sky Feather** (amphithere feathers, a phantom membrane and an Eye of Ender), fly above height 250 in the Overworld and use it. You rise to the nearest island, **together with the tamed dragon you are riding**.
+- **Getting out:** use the feather again, or fall off an island. Either way you drop back into the Overworld sky with Slow Falling.
+- **Starfall dragons** (dragon #11) roost in Starfall Meadows. Their breath makes targets glow and dazzles them, and their charges burst like meteors.
+- **Sky Spires:** ruined quartz observatories holding Wingbound treasure, including Starfall eggs.
+- **The Stormcrown:** the Storm Sovereign's nest floats at the centre (X 0, Z 0). Land on it and the Storm Sovereign, a 700-health Tempest boss, rises to fight. It drops Tempest scales, eggs, a heart and a Sky Feather, and returns after an hour.
+
 ## Commands
 
 - `/dragons` lists your tamed dragons (Ice and Fire and expansion) with clickable coordinates, loaded or not.
@@ -37,7 +48,7 @@ A frozen dimension under eternal night: Biomes O' Plenty's Dead Forest, Tundra, 
 
 - Minecraft 1.20.1, Forge 47+
 - Ice and Fire 2.1.13 (1.20.1) and Citadel 2.4.1+
-- Biomes O' Plenty 18+ (and TerraBlender, which it needs): the Dread Lands use its biomes
+- Biomes O' Plenty 18+ (and TerraBlender, which it needs): the Dread Lands and the Aerie use its biomes
 - Optional: JEI, Jade
 
 Install on the server **and** every client. Settings (spawn rates, breath damage, griefing, Black Frost stats) are in `config/iafexpansion-common.toml`.
@@ -60,7 +71,7 @@ Then, with Java 17:
 ./gradlew runClient            # dev client
 ```
 
-`tools/dimgen.js` (Node.js) regenerates the Dread Lands data from vanilla's worldgen files, `tools/datagen.js` regenerates the JSON resources and `tools/TexGen.java` regenerates the placeholder textures from Ice and Fire's (`java tools/TexGen.java <iceandfire assets dir> src/main/resources/assets/iafexpansion`).
+`tools/dimgen.js` (Node.js) regenerates the Dread Lands and Aerie data from vanilla's worldgen files, `tools/datagen.js` regenerates the JSON resources and `tools/TexGen.java` regenerates the placeholder textures from Ice and Fire's (`java tools/TexGen.java <iceandfire assets dir> src/main/resources/assets/iafexpansion`).
 
 ## License
 

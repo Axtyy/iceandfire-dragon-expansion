@@ -1,0 +1,23 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    " F ",
+    "FPF",
+    " E "
+  ],
+  "key": {
+    "F": {
+      "item": "iceandfire:amphithere_feather"
+    },
+    "P": {
+      "item": "minecraft:phantom_membrane"
+    },
+    "E": {
+      "item": "minecraft:ender_eye"
+    }
+  },
+  "result": {
+    "item": "iafexpansion:sky_feather",
+    "count": 1
+  }
+}

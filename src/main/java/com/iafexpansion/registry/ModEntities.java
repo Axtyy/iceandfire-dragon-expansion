@@ -43,6 +43,11 @@ public final class ModEntities {
     public static final RegistryObject<EntityType<EntityDreadQueen>> DREAD_QUEEN = ENTITIES.register("dread_queen",
         () -> EntityType.Builder.<EntityDreadQueen>of(EntityDreadQueen::new, MobCategory.MONSTER).sized(0.6F, 1.99F).clientTrackingRange(10).build("dread_queen"));
 
+    /** The Storm Sovereign: a Tempest boss that lives in the Aerie. */
+    public static final RegistryObject<EntityType<com.iafexpansion.entity.StormSovereignDragon>> STORM_SOVEREIGN = ENTITIES.register("storm_sovereign",
+        () -> EntityType.Builder.<com.iafexpansion.entity.StormSovereignDragon>of(com.iafexpansion.entity.StormSovereignDragon::new, MobCategory.MONSTER)
+            .sized(0.78F, 1.2F).setTrackingRange(256).clientTrackingRange(10).build("storm_sovereign"));
+
     static {
         for (DragonElement element : DragonElement.values()) {
             DRAGONS.put(element, ENTITIES.register(element.entityId(), () -> dragonType(element)));
@@ -81,6 +86,7 @@ public final class ModEntities {
         event.put(ELEMENT_EGG.get(), EntityDragonEgg.bakeAttributes().build());
         event.put(GOLD_STATUE.get(), EntityStoneStatue.bakeAttributes().build());
         event.put(DREAD_QUEEN.get(), EntityDreadQueen.bakeAttributes().build());
+        event.put(STORM_SOVEREIGN.get(), BlackFrostDragon.createAttributes().build());
     }
 
     private ModEntities() {

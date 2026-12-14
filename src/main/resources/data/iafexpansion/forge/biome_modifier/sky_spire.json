@@ -1,0 +1,16 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "biomesoplenty:snowblossom_grove",
+    "biomesoplenty:auroral_garden",
+    "biomesoplenty:highland",
+    "iafexpansion:storm_reach",
+    "biomesoplenty:mystic_grove",
+    "iafexpansion:starfall_meadow",
+    "minecraft:cherry_grove",
+    "biomesoplenty:lavender_field",
+    "biomesoplenty:jade_cliffs"
+  ],
+  "features": "iafexpansion:sky_spire",
+  "step": "surface_structures"
+}

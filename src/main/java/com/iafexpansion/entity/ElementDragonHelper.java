@@ -120,6 +120,7 @@ public final class ElementDragonHelper {
             case TEMPEST -> stack.is(Items.PHANTOM_MEMBRANE);
             case ECLIPSE -> stack.is(Items.INK_SAC) || stack.is(Items.GLOW_INK_SAC);
             case MATRIX -> stack.is(Items.REDSTONE);
+            case STARFALL -> stack.is(Items.GLOWSTONE_DUST);
             case AURUM, BLACK_FROST -> false; // cannot breed: no love mode
         };
     }
@@ -158,7 +159,7 @@ public final class ElementDragonHelper {
         return switch (e) {
             case CINDER -> source.is(DamageTypeTags.IS_FIRE);
             case TIDE -> source.is(DamageTypes.DROWN);
-            case TEMPEST -> source.is(DamageTypeTags.IS_FALL);
+            case TEMPEST, STARFALL -> source.is(DamageTypeTags.IS_FALL);
             case ECHO -> source.is(DamageTypes.SONIC_BOOM);
             case BLACK_FROST -> source.is(DamageTypeTags.IS_FREEZING) || source.is(DamageTypes.DROWN);
             default -> false;

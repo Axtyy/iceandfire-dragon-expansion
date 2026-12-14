@@ -1,0 +1,8 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "iafexpansion:starfall_meadow"
+  ],
+  "features": "iafexpansion:starfall_roost",
+  "step": "surface_structures"
+}

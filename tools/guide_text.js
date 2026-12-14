@@ -6,10 +6,11 @@ module.exports = function addGuide(lang, ELEMENTS) {
     dune: 'Dune dragons roost in Deserts and Badlands, sleeping half-buried in the sand. They ambush players who come close. Only in newly explored land, 800+ blocks from spawn.',
     cinder: 'Cinder dragons roost on the Nether floor in any Nether biome: blackstone, netherrack, magma and fire around a treasure hoard.',
     echo: 'Echo dragons sleep in sculk-lined lairs deep underground in the Deep Dark (y -50 to -12), guarded by sculk shriekers. They cannot see you if you sneak.',
-    tempest: 'Tempest dragons roost on mountain peaks (Jagged, Frozen and Stony Peaks, Windswept Hills): snow, packed ice and calcite around a treasure hoard.',
+    tempest: 'Tempest dragons roost on mountain peaks (Jagged, Frozen and Stony Peaks, Windswept Hills) and in the Aerie\'s Storm Reaches: snow, packed ice and calcite around a treasure hoard.',
     eclipse: 'Eclipse dragons roost in Dark Forests and Old Growth Spruce Taigas. They sleep by day, hunt at night, and are hurt by sunlight.',
     aurum: 'Aurum dragons are rare: they sleep in hidden underground lairs (y -40 to 30) full of gold piles and gold blocks, anywhere in the Overworld. Taking their gold wakes them.',
     matrix: 'Matrix dragons sleep under rare Anomalies anywhere in the Overworld: a disc of corrupted black-and-green ground, glowing data pillars and a glitched cube floating in the air. Projectiles slow to a crawl near them, and they blink away from attacks.',
+    starfall: 'Starfall dragons live only in the Aerie, the sky dimension (craft a Sky Feather to get there). They roost in Starfall Meadows: calcite and amethyst nests glittering with glowstone. Sky Spire chests in the Aerie also hold Starfall eggs.',
     black_frost: 'Black Frost does not spawn naturally. Craft a Dread Horn (dread shards, a dragonbone and a goat horn) and blow it at night: Black Frost arrives with the Dread Queen riding it.',
   };
   for (const e of ELEMENTS) {

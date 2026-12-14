@@ -33,7 +33,7 @@ const ELEMENTS = [
   { id: 'tempest', name: 'Tempest', family: 'lightning', hatch: true, colors: ['slate', 'dawn', 'dusk', 'cloud'],
     hatchHint: 'Hatches above height 150 under the open sky', sword: 'Hurls targets into the air',
     steelArmor: 'Full set: Jump Boost, glide while sneaking', scaleArmor: 'Full set: resists Tempest breath',
-    biomes: ['minecraft:jagged_peaks', 'minecraft:frozen_peaks', 'minecraft:stony_peaks', 'minecraft:windswept_hills'] },
+    biomes: ['minecraft:jagged_peaks', 'minecraft:frozen_peaks', 'minecraft:stony_peaks', 'minecraft:windswept_hills', 'iafexpansion:storm_reach'] },
   { id: 'eclipse', name: 'Eclipse', family: 'lightning', hatch: true, colors: ['umbra', 'moonlit', 'nightshade', 'starless'],
     hatchHint: 'Hatches in near-total darkness', sword: 'Darkness and Weakness',
     steelArmor: 'Full set: Night Vision, invisible when sneaking in the dark', scaleArmor: 'Full set: resists Eclipse breath',
@@ -45,6 +45,10 @@ const ELEMENTS = [
     hatchHint: 'Hatches on a block of redstone', sword: 'Glitches targets: they jitter and slow down',
     steelArmor: 'Full set: immune to Glitched', scaleArmor: 'Full set: resists Matrix breath',
     biomes: '#minecraft:is_overworld' },
+  { id: 'starfall', name: 'Starfall', family: 'lightning', hatch: true, colors: ['nebula', 'comet', 'meteor', 'eventide'],
+    hatchHint: 'Hatches at night, above height 120, under the open sky', sword: 'Marks targets with Glowing and dazzles them',
+    steelArmor: 'Full set: Slow Falling while sneaking in the air, Night Vision', scaleArmor: 'Full set: resists Starfall breath',
+    biomes: ['iafexpansion:starfall_meadow'] },
 ];
 const FAMILY_SRC = { fire: 'red', ice: 'blue', lightning: 'electric' };
 const FAMILY_FLESH = { fire: 'fire_dragon_flesh', ice: 'ice_dragon_flesh', lightning: 'lightning_dragon_flesh' };
@@ -97,6 +101,17 @@ const lang = {
   'biome.iafexpansion.bone_fields': 'Bone Fields',
   'biome.iafexpansion.dread_wastes': 'Dread Wastes',
   'biome.iafexpansion.black_ice_sea': 'Black Ice Sea',
+  'biome.iafexpansion.starfall_meadow': 'Starfall Meadow',
+  'biome.iafexpansion.storm_reach': 'Storm Reach',
+  'entity.iafexpansion.storm_sovereign': 'The Storm Sovereign',
+  'item.iafexpansion.sky_feather': 'Sky Feather',
+  'item.iafexpansion.sky_feather.desc': 'Use it above height 250 in the Overworld to rise into the Aerie, with the dragon you ride. Use it in the Aerie to return.',
+  'message.iafexpansion.sky_feather_higher': 'The feather only lifts you from high in the sky. Fly above height %s first.',
+  'message.iafexpansion.aerie_enter': 'You rise through the clouds into the Aerie. The Stormcrown, the Storm Sovereign\'s nest, floats at X %s, Z %s.',
+  'message.iafexpansion.aerie_fell': 'You fell from the Aerie, and the wind carried you down to the world below.',
+  'message.iafexpansion.storm_sovereign_awakens': 'Thunder rolls across the Stormcrown. The Storm Sovereign rises!',
+  'message.iafexpansion.storm_sovereign_defeated': 'The Storm Sovereign has fallen. The skies grow quiet... for now.',
+  'jei.iafexpansion.sky_feather': 'Craft it from amphithere feathers, a phantom membrane and an Eye of Ender. Fly above height 250 in the Overworld (on a dragon, or with an elytra) and use it: you rise into the Aerie, together with the dragon you are riding. The Aerie is a sky of floating islands: Biomes O\'Plenty groves, Storm Reaches where Tempest dragons roost, and Starfall Meadows, home of the Starfall dragon. Sky Spires hold old Wingbound treasure (Starfall eggs among it). The Stormcrown, nest of the Storm Sovereign, floats at X 0, Z 0. Use the feather again to return; falling off the islands also brings you home.',
   'jei.iafexpansion.dread_sigil': 'Craft it from dread shards (dropped by Dread mobs) and an Eye of Ender. Find a Mausoleum (/locate structure iceandfire:mausoleum), stand on its Dread stone floor and use the sigil: a Dread Portal opens. In the Dread Lands, Ice and Fire\'s Dread mobs roam frozen wastes and old ruins, and Rimehold, the Dread Queen\'s citadel, stands at the centre (X 0, Z 0). Walk into its courtyard to face the Queen and Black Frost. Step back into a portal to return.',
 };
 
@@ -241,6 +256,29 @@ generated('black_frost_scales');
 generated('gravebone');
 item('gravebone_blade', { parent: 'iceandfire:item/dread_sword', textures: { layer0: `${MOD}:item/gravebone_blade` } });
 generated('dread_sigil');
+generated('sky_feather');
+shaped('sky_feather', [' F ', 'FPF', ' E '], { F: { item: 'iceandfire:amphithere_feather' }, P: { item: 'minecraft:phantom_membrane' }, E: { item: 'minecraft:ender_eye' } });
+
+// Aerie loot: Sky Spire chests and the Storm Sovereign's body
+const count = (min, max) => [{ function: 'minecraft:set_count', count: { min, max } }];
+const entry = (name, weight, min = 1, max = 1) => Object.assign({ type: 'minecraft:item', name, weight }, max > 1 ? { functions: count(min, max) } : {});
+const starfallEggs = ELEMENTS.find(e => e.id === 'starfall').colors.map(c => entry(`${MOD}:${c}_dragon_egg`, 1));
+write(path.join(DATA, MOD, 'loot_tables', 'chests', 'sky_spire.json'), { type: 'minecraft:chest', pools: [
+  { rolls: { min: 4, max: 7 }, entries: [
+    entry('minecraft:amethyst_shard', 20, 2, 6), entry('minecraft:glowstone_dust', 18, 3, 9), entry('minecraft:phantom_membrane', 14, 1, 3),
+    entry('iceandfire:amphithere_feather', 14, 2, 5), entry('minecraft:gold_ingot', 12, 2, 6), entry('minecraft:ender_pearl', 8, 1, 3),
+    entry('minecraft:diamond', 5, 1, 2), entry('minecraft:emerald', 8, 1, 4), entry('iceandfire:lightning_dragon_blood', 3),
+    entry('minecraft:golden_apple', 3), entry('minecraft:music_disc_otherside', 1),
+  ] },
+  { rolls: 1, entries: starfallEggs.concat([entry(`${MOD}:sky_feather`, 3), { type: 'minecraft:empty', weight: 13 }]) },
+] });
+write(path.join(DATA, MOD, 'loot_tables', 'entities', 'dragon', 'storm_sovereign.json'), { type: 'minecraft:entity', pools: [
+  { rolls: { min: 3, max: 5 }, entries: ['slate', 'dawn', 'dusk', 'cloud'].map(c => entry(`${MOD}:${c}_dragon_scales`, 1, 3, 7)) },
+  { rolls: 1, entries: [entry(`${MOD}:tempest_dragon_heart`, 1)] },
+  { rolls: 1, entries: [entry(`${MOD}:sky_feather`, 1)] },
+  { rolls: 1, entries: ['slate', 'dawn', 'dusk', 'cloud'].map(c => entry(`${MOD}:${c}_dragon_egg`, 1)) },
+  { rolls: { min: 2, max: 4 }, entries: [entry('iceandfire:dragonbone', 1, 2, 5), entry(`${MOD}:tempest_dragon_flesh`, 1, 2, 5)] },
+] });
 item('dread_horn', { parent: 'minecraft:item/generated', textures: { layer0: `${MOD}:item/dread_horn` } });
 shaped('gravebone_blade', [' G ', ' G ', ' S '], { G: { item: `${MOD}:gravebone` }, S: { item: 'minecraft:stick' } });
 shaped('dread_horn', ['S S', 'SDS', ' G '], { S: { item: 'iceandfire:dread_shard' }, D: { item: 'iceandfire:dragonbone' }, G: { item: 'minecraft:goat_horn' } });

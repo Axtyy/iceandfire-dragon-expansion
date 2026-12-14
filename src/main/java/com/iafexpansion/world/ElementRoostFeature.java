@@ -152,6 +152,9 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             return origin;
         }
         BlockPos top = level.getHeightmapPos(surfaceMap(level), origin);
+        if (top.getY() <= level.getMinBuildHeight() + 2 || level.isEmptyBlock(top.below())) {
+            return null; // open void (between Aerie islands)
+        }
         if (!level.getFluidState(top).isEmpty() || !level.getFluidState(top.below()).isEmpty()) {
             return null;
         }
@@ -226,6 +229,13 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
                 else if (cobble) out = Blocks.DIORITE;
                 else if (wood || plant) out = Blocks.AIR;
             }
+            case STARFALL -> {
+                if (grass || path || gravel) out = Blocks.CALCITE;
+                else if (dirt) out = Blocks.SMOOTH_BASALT;
+                else if (cobble) out = Blocks.AMETHYST_BLOCK;
+                else if (stone) out = Blocks.SMOOTH_BASALT;
+                else if (wood || plant) out = Blocks.AIR;
+            }
             case ECLIPSE -> {
                 if (grass) out = Blocks.PODZOL;
                 else if (path || dirt) out = Blocks.COARSE_DIRT;
@@ -248,6 +258,7 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             case CINDER -> Blocks.MAGMA_BLOCK;
             case TEMPEST -> Blocks.PACKED_ICE;
             case ECLIPSE -> Blocks.CRYING_OBSIDIAN;
+            case STARFALL -> Blocks.AMETHYST_BLOCK;
             default -> Blocks.COBBLESTONE;
         };
     }
@@ -295,6 +306,14 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             case TEMPEST -> {
                 if (base.is(Blocks.SNOW_BLOCK) && random.nextInt(3) == 0) {
                     set(level, above, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + random.nextInt(2)));
+                }
+            }
+            case STARFALL -> {
+                if (base.is(Blocks.CALCITE)) {
+                    int r = random.nextInt(30);
+                    if (r == 0) set(level, above, Blocks.AMETHYST_CLUSTER.defaultBlockState());
+                    else if (r == 1) set(level, ground, Blocks.GLOWSTONE.defaultBlockState());
+                    else if (r == 2) set(level, above, Blocks.LARGE_AMETHYST_BUD.defaultBlockState());
                 }
             }
             case ECLIPSE -> {

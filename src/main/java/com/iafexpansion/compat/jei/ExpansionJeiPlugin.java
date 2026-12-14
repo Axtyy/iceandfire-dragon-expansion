@@ -99,6 +99,7 @@ public class ExpansionJeiPlugin implements IModPlugin {
         Component blackFrost = Component.translatable("jei.iafexpansion.find.black_frost");
         info(registration, ModItems.DREAD_HORN, Component.translatable("jei.iafexpansion.dread_horn"), blackFrost);
         info(registration, ModItems.DREAD_SIGIL, Component.translatable("jei.iafexpansion.dread_sigil"));
+        info(registration, ModItems.SKY_FEATHER, Component.translatable("jei.iafexpansion.sky_feather"));
         info(registration, ModItems.GRAVEBONE, Component.translatable("jei.iafexpansion.black_frost_drop"), blackFrost);
         info(registration, ModItems.SCALES.get(DragonElement.BLACK_FROST).get(0), Component.translatable("jei.iafexpansion.black_frost_drop"), blackFrost);
         info(registration, ModItems.HEART.get(DragonElement.BLACK_FROST), Component.translatable("jei.iafexpansion.black_frost_drop"), blackFrost);

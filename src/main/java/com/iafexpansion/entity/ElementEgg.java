@@ -106,6 +106,7 @@ public class ElementEgg extends EntityDragonEgg {
             case TEMPEST -> pos.getY() >= 150 && level.canSeeSky(pos);
             case ECLIPSE -> level.getMaxLocalRawBrightness(pos) <= 3;
             case MATRIX -> level.getBlockState(pos.below()).is(Blocks.REDSTONE_BLOCK);
+            case STARFALL -> !level.isDay() && pos.getY() >= 120 && level.canSeeSky(pos);
             default -> false;
         };
     }

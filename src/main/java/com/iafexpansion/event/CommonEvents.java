@@ -209,6 +209,12 @@ public final class CommonEvents {
                 // Full set: immune to glitches.
                 player.removeEffect(ModEffects.GLITCHED.get());
             }
+            case STARFALL -> {
+                effect(player, MobEffects.NIGHT_VISION, 0);
+                if (player.isShiftKeyDown() && !player.onGround()) {
+                    effect(player, MobEffects.SLOW_FALLING, 0);
+                }
+            }
             case ECLIPSE -> {
                 effect(player, MobEffects.NIGHT_VISION, 0);
                 if (player.isShiftKeyDown() && player.level().getMaxLocalRawBrightness(player.blockPosition()) <= 7) {

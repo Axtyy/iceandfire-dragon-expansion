@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "pattern": [
+    "SSS",
+    "S S",
+    "S S"
+  ],
+  "key": {
+    "S": {
+      "tag": "iafexpansion:starfall_dragon_scales"
+    }
+  },
+  "result": {
+    "item": "iafexpansion:starfall_scale_leggings",
+    "count": 1
+  }
+}

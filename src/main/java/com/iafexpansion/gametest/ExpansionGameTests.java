@@ -547,6 +547,144 @@ public class ExpansionGameTests {
         helper.succeed();
     }
 
+    /** The Aerie generates floating islands (with open sky between them) in its own and Biomes O' Plenty biomes. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void aerieGenerates(GameTestHelper helper) {
+        ServerLevel aerie = helper.getLevel().getServer().getLevel(com.iafexpansion.aerie.Aerie.KEY);
+        helper.assertTrue(aerie != null, "the Aerie dimension is not loaded");
+        java.util.Set<String> allowed = java.util.Set.of("iafexpansion:starfall_meadow", "iafexpansion:storm_reach", "minecraft:cherry_grove",
+            "biomesoplenty:snowblossom_grove", "biomesoplenty:auroral_garden", "biomesoplenty:highland", "biomesoplenty:mystic_grove",
+            "biomesoplenty:lavender_field", "biomesoplenty:jade_cliffs");
+        java.util.Set<String> seen = new java.util.TreeSet<>();
+        java.util.Map<String, Integer> tops = new java.util.TreeMap<>();
+        int islands = 0, voids = 0, floating = 0;
+        for (int i = 0; i < 48; i++) {
+            int x = 4000 + (i % 8) * 450, z = 2500 + (i / 8) * 520;
+            aerie.getChunk(x >> 4, z >> 4);
+            int y = aerie.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.WORLD_SURFACE, x, z);
+            BlockPos top = new BlockPos(x, y, z);
+            String biome = aerie.getBiome(top).unwrapKey().map(k -> k.location().toString()).orElse("?");
+            helper.assertTrue(allowed.contains(biome), "unexpected biome in the Aerie: " + biome);
+            seen.add(biome);
+            if (y <= aerie.getMinBuildHeight() + 1) {
+                voids++;
+                continue;
+            }
+            islands++;
+            tops.merge(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(aerie.getBlockState(top.below()).getBlock()).toString(), 1, Integer::sum);
+            if (aerie.getBlockState(new BlockPos(x, aerie.getMinBuildHeight() + 2, z)).isAir()) {
+                floating++;
+            }
+        }
+        IafExpansion.LOGGER.info("[gametest] aerie: {} islands, {} open sky, {} floating; biomes {} tops {}", islands, voids, floating, seen, tops);
+        helper.assertTrue(islands >= 4, "too few islands: " + islands);
+        helper.assertTrue(voids >= 4, "no open sky between islands: " + voids);
+        helper.assertTrue(floating == islands, "some islands reach the bottom of the world");
+        helper.assertTrue(seen.size() >= 3, "too few biomes: " + seen);
+        helper.succeed();
+    }
+
+    /** The Stormcrown builds at the centre of the Aerie, arrivals land on solid ground, and the Storm Sovereign can be summoned there. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void aerieStormcrownAndSovereign(GameTestHelper helper) {
+        ServerLevel aerie = helper.getLevel().getServer().getLevel(com.iafexpansion.aerie.Aerie.KEY);
+        var data = com.iafexpansion.aerie.AerieData.get(aerie.getServer());
+        data.ensureStormcrown(aerie);
+        helper.assertTrue(data.isBuilt(), "the Stormcrown was not built");
+        BlockPos c = data.stormcrownCenter();
+        int calcite = 0, rods = 0, chests = 0;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-18, -8, -18), c.offset(18, 16, 18))) {
+            BlockState state = aerie.getBlockState(p);
+            if (state.is(Blocks.CALCITE)) calcite++;
+            if (state.is(Blocks.LIGHTNING_ROD)) rods++;
+            if (state.is(Blocks.CHEST)) chests++;
+        }
+        IafExpansion.LOGGER.info("[gametest] Stormcrown at {}: {} calcite, {} lightning rods, {} chests", c.toShortString(), calcite, rods, chests);
+        helper.assertTrue(calcite > 400 && rods >= 8 && chests >= 2, "the Stormcrown looks incomplete");
+
+        BlockPos landing = com.iafexpansion.aerie.Aerie.islandNear(aerie, 6000, -3000);
+        helper.assertTrue(!aerie.getBlockState(landing.below()).getCollisionShape(aerie, landing.below()).isEmpty(), "arrival spot has no floor: " + landing.toShortString());
+
+        data.summonBoss(aerie, null);
+        var bosses = aerie.getEntitiesOfClass(com.iafexpansion.entity.StormSovereignDragon.class, new AABB(c).inflate(40));
+        helper.assertTrue(bosses.size() == 1, "expected one Storm Sovereign, found " + bosses.size());
+        var boss = bosses.get(0);
+        helper.assertTrue(boss.getMaxHealth() >= 600 && !boss.isTame() && ((IElementDragon) boss).getElement() == DragonElement.TEMPEST, "the Storm Sovereign is not set up as a boss");
+        bosses.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
+    /** A tamed dragon carried into the Aerie keeps its owner, element and taming. */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void aerieCarriesDragon(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        ServerLevel aerie = level.getServer().getLevel(com.iafexpansion.aerie.Aerie.KEY);
+        EntityDragonBase dragon = (EntityDragonBase) ModEntities.dragon(DragonElement.STARFALL).create(level);
+        java.util.UUID owner = java.util.UUID.randomUUID();
+        dragon.setAgingDisabled(false);
+        dragon.setAgeInDays(60);
+        dragon.setTame(true);
+        dragon.setOwnerUUID(owner);
+        dragon.setCustomName(net.minecraft.network.chat.Component.literal("Comet Rider"));
+        BlockPos at = helper.absolutePos(new BlockPos(4, 2, 4));
+        dragon.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(dragon);
+        BlockPos land = com.iafexpansion.aerie.Aerie.islandNear(aerie, 5200, 5200);
+        net.minecraft.world.entity.Entity moved = dragon.changeDimension(aerie, new com.iafexpansion.aerie.Aerie.Destination(Vec3.atBottomCenterOf(land).add(0, 1, 0)));
+        helper.assertTrue(moved instanceof EntityDragonBase, "the dragon did not arrive");
+        EntityDragonBase arrived = (EntityDragonBase) moved;
+        helper.assertTrue(arrived.level() == aerie, "the dragon is not in the Aerie");
+        helper.assertTrue(arrived.isTame() && owner.equals(arrived.getOwnerUUID()), "the dragon lost its owner");
+        helper.assertTrue(arrived instanceof IElementDragon ie && ie.getElement() == DragonElement.STARFALL, "the dragon lost its element");
+        helper.assertTrue(arrived.getAgeInDays() == 60 && "Comet Rider".equals(arrived.getName().getString()), "the dragon lost its age or name");
+        helper.assertTrue(dragon.isRemoved(), "the original dragon was left behind");
+        arrived.discard();
+        helper.succeed();
+    }
+
+    /** Sky Spires build with a loot chest, and Starfall roosts use their starry palette. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void skySpireAndStarfallRoost(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos base = helper.absolutePos(new BlockPos(6, 2, 6));
+        com.iafexpansion.world.SkySpireFeature.build(level, base, level.getRandom());
+        int quartz = 0;
+        BlockPos chest = null;
+        for (BlockPos p : BlockPos.betweenClosed(base.offset(-5, 0, -5), base.offset(5, 32, 5))) {
+            BlockState state = level.getBlockState(p);
+            if (state.is(Blocks.QUARTZ_BRICKS) || state.is(Blocks.SMOOTH_QUARTZ)) quartz++;
+            if (state.is(Blocks.CHEST)) chest = p.immutable();
+        }
+        helper.assertTrue(quartz > 150, "the spire is too small: " + quartz);
+        helper.assertTrue(chest != null, "no chest on the spire");
+        net.minecraft.nbt.CompoundTag tag = level.getBlockEntity(chest).saveWithoutMetadata();
+        helper.assertTrue("iafexpansion:chests/sky_spire".equals(tag.getString("LootTable")), "the spire chest has no loot table");
+        for (BlockPos p : BlockPos.betweenClosed(base.offset(-5, 0, -5), base.offset(5, 32, 5))) {
+            level.setBlock(p, Blocks.AIR.defaultBlockState(), 2);
+        }
+
+        LootTable spire = level.getServer().getLootData().getLootTable(new ResourceLocation(IafExpansion.MODID, "chests/sky_spire"));
+        LootTable sovereign = level.getServer().getLootData().getLootTable(new ResourceLocation(IafExpansion.MODID, "entities/dragon/storm_sovereign"));
+        helper.assertTrue(spire != LootTable.EMPTY && sovereign != LootTable.EMPTY, "Aerie loot tables are missing");
+
+        BlockPos origin = helper.absolutePos(new BlockPos(8, 1, 8));
+        for (BlockPos p : BlockPos.betweenClosed(origin.offset(-14, -1, -14), origin.offset(14, -1, 14))) {
+            level.setBlock(p, Blocks.GRASS_BLOCK.defaultBlockState(), 2);
+        }
+        ElementRoostFeature roost = (ElementRoostFeature) ModFeatures.ROOSTS.get(DragonElement.STARFALL).get();
+        helper.assertTrue(roost.generate(level, origin.below(), level.getRandom()), "Starfall roost did not generate");
+        int starry = 0;
+        for (BlockPos p : BlockPos.betweenClosed(origin.offset(-20, -6, -20), origin.offset(20, 8, 20))) {
+            BlockState state = level.getBlockState(p);
+            if (state.is(Blocks.CALCITE) || state.is(Blocks.AMETHYST_BLOCK) || state.is(Blocks.SMOOTH_BASALT)) starry++;
+        }
+        var dragons = level.getEntitiesOfClass(EntityDragonBase.class, new AABB(origin).inflate(24));
+        helper.assertTrue(starry > 100, "the Starfall roost has too little calcite and amethyst: " + starry);
+        helper.assertTrue(dragons.stream().anyMatch(d -> d instanceof IElementDragon ie && ie.getElement() == DragonElement.STARFALL), "no Starfall dragon at its roost");
+        dragons.forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
     /** A roost generates with converted terrain and a resident dragon of the right element. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void roostGenerates(GameTestHelper helper) {

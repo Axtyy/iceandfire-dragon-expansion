@@ -31,11 +31,13 @@ public final class ClientSetup {
         event.registerEntityRenderer(ModEntities.ELEMENT_CHARGE.get(), SimpleRenderers.ChargeRenderer::new);
         event.registerEntityRenderer(ModEntities.GOLD_STATUE.get(), SimpleRenderers.GoldStatueRenderer::new);
         event.registerEntityRenderer(ModEntities.DREAD_QUEEN.get(), SimpleRenderers.DreadQueenRenderer::new);
+        event.registerEntityRenderer(ModEntities.STORM_SOVEREIGN.get(), context -> new ElementDragonRenderer(context, IafClientSetup.LIGHTNING_DRAGON_BASE_MODEL, DragonElement.TEMPEST));
     }
 
     @SubscribeEvent
     public static void onDimensionEffects(net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent event) {
         event.register(new net.minecraft.resources.ResourceLocation(IafExpansion.MODID, "dread_lands"), new DreadLandsEffects());
+        event.register(new net.minecraft.resources.ResourceLocation(IafExpansion.MODID, "aerie"), new AerieEffects());
     }
 
     @SubscribeEvent

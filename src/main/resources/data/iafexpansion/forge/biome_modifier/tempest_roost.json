@@ -4,7 +4,8 @@
     "minecraft:jagged_peaks",
     "minecraft:frozen_peaks",
     "minecraft:stony_peaks",
-    "minecraft:windswept_hills"
+    "minecraft:windswept_hills",
+    "iafexpansion:storm_reach"
   ],
   "features": "iafexpansion:tempest_roost",
   "step": "surface_structures"

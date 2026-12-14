@@ -67,8 +67,16 @@ public class TexGen {
             new ColorSpec("code", "black", tint(130, 0.45f, 0.45f)),
             new ColorSpec("amber", "black", tint(28, 0.45f, 0.45f)),
             new ColorSpec("cyan", "black", tint(195, 0.45f, 0.45f)),
-            new ColorSpec("static", "black", tint(0, 0.0f, 0.5f))))
+            new ColorSpec("static", "black", tint(0, 0.0f, 0.5f)))),
+        new ElementSpec("starfall", "lightning", tint(232, 0.55f, 0.7f), List.of(
+            new ColorSpec("nebula", "amythest", shift(272, 0.85f, 0.75f)),
+            new ColorSpec("comet", "electric", tint(205, 0.18f, 2.2f)),
+            new ColorSpec("meteor", "copper", shift(18, 0.75f, 0.75f)),
+            new ColorSpec("eventide", "black", tint(232, 0.6f, 0.9f))))
     );
+
+    /** Elements whose skins get a scattering of star sparkles. */
+    static final Set<String> STARRY = Set.of("starfall");
 
     /** Digital-rain overlay colors for the Matrix dragon (0 = TV static noise instead of rain). */
     static final java.util.Map<String, Integer> RAIN = java.util.Map.of("code", 0x33FF66, "amber", 0xFFB000, "cyan", 0x22E6FF, "static", 0);
@@ -93,6 +101,9 @@ public class TexGen {
                             t = rc == 0 ? tint(0, 0f, 2.5f) : tint(hsb[0] * 360f, 0.95f, 2.5f);
                         }
                         count += recolor(famDir + c.src + "_" + stage + suffix + ".png", dst, t);
+                        if (STARRY.contains(e.id) && !suffix.equals("_eyes")) {
+                            stars(dst, (c.color + stage + suffix).hashCode());
+                        }
                         if (RAIN.containsKey(c.color) && !suffix.equals("_eyes")) {
                             rain(dst, RAIN.get(c.color), (c.color + stage + suffix).hashCode());
                         }
@@ -105,6 +116,10 @@ public class TexGen {
                     rain("textures/item/" + c.color + "_dragon_egg.png", RAIN.get(c.color), c.color.hashCode() + 1);
                 }
                 count += recolor("textures/item/dragonegg_" + c.src + ".png", "textures/item/" + c.color + "_dragon_egg.png", c.tint);
+                if (STARRY.contains(e.id)) {
+                    stars("textures/models/dragon/" + e.id + "/egg_" + c.color + ".png", c.color.hashCode());
+                    stars("textures/item/" + c.color + "_dragon_egg.png", c.color.hashCode() + 1);
+                }
                 count += recolor("textures/item/scales_" + c.src + ".png", "textures/item/" + c.color + "_dragon_scales.png", c.tint);
             }
             String famColor = switch (fam) { case "fire" -> "red"; case "ice" -> "blue"; default -> "electric"; };
@@ -137,6 +152,7 @@ public class TexGen {
         count += recolor("textures/item/dragon_horn.png", "textures/item/dread_horn.png", tint(190, 0.45f, 0.8f));
         count += recolor("textures/item/scales_silver.png", "textures/item/black_frost_scales.png", BLACK_FROST);
         count += recolor("textures/item/dread_key.png", "textures/item/dread_sigil.png", tint(190, 0.6f, 1.3f));
+        count += recolor("textures/item/amphithere_feather.png", "textures/item/sky_feather.png", tint(195, 0.45f, 1.6f));
         drawEffectIcons();
         System.out.println("Generated " + count + " textures into " + OUT);
     }
@@ -217,6 +233,36 @@ public class TexGen {
                         int b = (int) ((argb & 255) * (1 - mix) + cb * f * mix);
                         img.setRGB(x, y, (argb & 0xFF000000) | (Math.min(255, r) << 16) | (Math.min(255, g) << 8) | Math.min(255, b));
                     }
+                }
+            }
+        }
+        ImageIO.write(img, "png", p.toFile());
+    }
+
+    /** Scatters little white and pale-blue star sparkles (some with a plus-shaped glint) over a generated texture. */
+    static void stars(String dst, long seed) throws IOException {
+        Path p = OUT.resolve(dst);
+        if (!Files.exists(p)) {
+            return;
+        }
+        BufferedImage img = ImageIO.read(p.toFile());
+        Random random = new Random(seed);
+        int w = img.getWidth(), h = img.getHeight();
+        int n = Math.max(3, w * h / 70);
+        int[] palette = {0xFFFFFF, 0xDDE8FF, 0xC8D8FF, 0xFFF4D0};
+        for (int i = 0; i < n; i++) {
+            int x = random.nextInt(w), y = random.nextInt(h);
+            if ((img.getRGB(x, y) >>> 24) == 0) continue;
+            int c = palette[random.nextInt(palette.length)];
+            img.setRGB(x, y, (img.getRGB(x, y) & 0xFF000000) | c);
+            if (random.nextInt(6) == 0) {
+                for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    int nx = x + d[0], ny = y + d[1];
+                    if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+                    int a = img.getRGB(nx, ny);
+                    if ((a >>> 24) == 0) continue;
+                    int r = (((a >> 16) & 255) + 200) / 2, g = (((a >> 8) & 255) + 215) / 2, b = ((a & 255) + 255) / 2;
+                    img.setRGB(nx, ny, (a & 0xFF000000) | (r << 16) | (g << 8) | b);
                 }
             }
         }

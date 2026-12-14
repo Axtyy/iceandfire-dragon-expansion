@@ -1,4 +1,4 @@
-// Generates the Dread Lands dimension data from vanilla worldgen files.
+// Generates the Dread Lands and Aerie dimension data from vanilla worldgen files.
 // Usage: node tools/dimgen.js <vanilla data/minecraft dir>
 // (Extract data/minecraft/... from Minecraft's client jar; nothing from it is committed except the modified outputs.)
 const fs = require('fs');
@@ -149,6 +149,125 @@ write('recipes/dread_sigil.json', {
   pattern: [' S ', 'SES', ' S '],
   key: { S: { item: 'iceandfire:dread_shard' }, E: { item: 'minecraft:ender_eye' } },
   result: { item: `${MOD}:dread_sigil`, count: 1 },
+});
+
+// ============================================================================================== THE AERIE
+// The Seal Above: floating islands in an endless sky (vanilla's floating-islands terrain), reached with a Sky Feather.
+write('dimension_type/aerie.json', {
+  ambient_light: 0.0,
+  bed_works: true,
+  coordinate_scale: 1.0,
+  effects: `${MOD}:aerie`,
+  has_ceiling: false,
+  has_raids: false,
+  has_skylight: true,
+  height: 320,
+  infiniburn: '#minecraft:infiniburn_overworld',
+  logical_height: 320,
+  min_y: 0,
+  monster_spawn_block_light_limit: 0,
+  monster_spawn_light_level: { type: 'minecraft:uniform', value: { min_inclusive: 0, max_inclusive: 7 } },
+  natural: true,
+  piglin_safe: false,
+  respawn_anchor_works: false,
+  ultrawarm: false,
+});
+
+const fi = read('worldgen/noise_settings/floating_islands.json');
+// Thinner, more open archipelago than vanilla's: islands only between about y 70 and 200, and less of them.
+const AERIE_THINNING = 0.22;
+{
+  const outer = fi.noise_router.final_density.argument.argument2.argument.argument.argument2; // mul(gradient low, ...)
+  Object.assign(outer.argument1, { from_y: 56, to_y: 92 });
+  const inner = outer.argument2.argument2.argument2; // mul(gradient high, add(23.4375, base noise))
+  Object.assign(inner.argument1, { from_y: 150, to_y: 236 });
+  inner.argument2.argument1 = 23.4375 - AERIE_THINNING;
+}
+const aerieTop = seq(
+  cond(biomeIs('starfall_meadow'), seq(cond(noise(0.35), block('minecraft:calcite')), block('minecraft:grass_block'))),
+  cond(biomeIs('storm_reach'), seq(cond(noise(0.1), block('minecraft:tuff')), cond(noise(-0.25, 0.1), block('minecraft:calcite')), block('minecraft:grass_block'))),
+  cond(biomeIs('biomesoplenty:jade_cliffs'), seq(cond(noise(0.2), block('minecraft:stone')), block('minecraft:grass_block'))),
+  block('minecraft:grass_block'),
+);
+const aerieUnder = seq(
+  cond(biomeIs('storm_reach'), block('minecraft:tuff')),
+  cond(biomeIs('starfall_meadow'), seq(cond(noise(0.35), block('minecraft:calcite')), block('minecraft:dirt'))),
+  block('minecraft:dirt'),
+);
+fi.surface_rule = seq(cond(floor(false), aerieTop), cond(floor(true), aerieUnder));
+write('worldgen/noise_settings/aerie.json', fi);
+
+const AERIE_FILTER = /lake_lava|monster_room|spring_lava|fossil|ore_infested|underwater_magma|disk_/;
+function aerieBiome(base, effects, opts) {
+  const b = read(base);
+  const features = b.features.map(step => step.filter(f => !AERIE_FILTER.test(f) && !(opts.drop || []).some(d => f.includes(d))));
+  return {
+    has_precipitation: opts.rain,
+    temperature: opts.temperature,
+    downfall: opts.rain ? 0.8 : 0.4,
+    effects: Object.assign({
+      water_color: 0x3F76E4,
+      water_fog_color: 0x050533,
+      mood_sound: { sound: 'minecraft:ambient.cave', tick_delay: 6000, block_search_extent: 8, offset: 2 },
+    }, effects),
+    spawners: b.spawners,
+    spawn_costs: b.spawn_costs || {},
+    carvers: {},
+    features,
+  };
+}
+write('worldgen/biome/starfall_meadow.json', aerieBiome('worldgen/biome/meadow.json', {
+  sky_color: 0x8DA2FF, fog_color: 0xC9D3FF, grass_color: 0x7FB8A8, foliage_color: 0x6FA898,
+  particle: { options: { type: 'minecraft:end_rod' }, probability: 0.0025 },
+  music: { sound: 'minecraft:music.overworld.meadow', min_delay: 12000, max_delay: 24000, replace_current_music: false },
+}, { temperature: 0.3, rain: false }));
+write('worldgen/biome/storm_reach.json', aerieBiome('worldgen/biome/meadow.json', {
+  sky_color: 0x7A8AA6, fog_color: 0xAAB6C6, grass_color: 0x7E9A7A, foliage_color: 0x6E8A6A,
+  particle: { options: { type: 'minecraft:white_ash' }, probability: 0.004 },
+  additions_sound: { sound: 'minecraft:weather.rain.above', tick_chance: 0.004 },
+}, { temperature: 0.5, rain: true, drop: ['flower_meadow', 'trees_meadow'] }));
+
+const aeriePoint = (biome, temperature, humidity) => ({
+  biome,
+  parameters: { temperature, humidity, continentalness: any, erosion: any, weirdness: any, depth: 0, offset: 0 },
+});
+const AERIE_BIOMES = [
+  aeriePoint('biomesoplenty:snowblossom_grove', [-1.0, -0.5], [-1.0, 0.0]),
+  aeriePoint('biomesoplenty:auroral_garden', [-1.0, -0.5], [0.0, 1.0]),
+  aeriePoint('biomesoplenty:highland', [-0.5, 0.0], [-1.0, -0.2]),
+  aeriePoint(`${MOD}:storm_reach`, [-0.5, 0.0], [-0.2, 0.3]),
+  aeriePoint('biomesoplenty:mystic_grove', [-0.5, 0.0], [0.3, 1.0]),
+  aeriePoint(`${MOD}:starfall_meadow`, [0.0, 0.45], [-1.0, 0.0]),
+  aeriePoint('minecraft:cherry_grove', [0.0, 0.45], [0.0, 1.0]),
+  aeriePoint('biomesoplenty:lavender_field', [0.45, 1.0], [-1.0, 0.1]),
+  aeriePoint('biomesoplenty:jade_cliffs', [0.45, 1.0], [0.1, 1.0]),
+];
+write('dimension/aerie.json', {
+  type: `${MOD}:aerie`,
+  generator: {
+    type: 'minecraft:noise',
+    settings: `${MOD}:aerie`,
+    biome_source: { type: 'minecraft:multi_noise', biomes: AERIE_BIOMES },
+  },
+});
+
+// ---------------------------------------------------------------------------------------------- sky spires
+write('worldgen/configured_feature/sky_spire.json', { type: `${MOD}:sky_spire`, config: {} });
+write('worldgen/placed_feature/sky_spire.json', {
+  feature: `${MOD}:sky_spire`,
+  placement: [
+    { type: 'minecraft:rarity_filter', chance: 12 },
+    { type: 'minecraft:in_square' },
+    { type: 'minecraft:heightmap', heightmap: 'WORLD_SURFACE_WG' },
+    { type: 'minecraft:biome' },
+  ],
+});
+// The feature itself refuses to build outside the Aerie, so Overworld copies of these biomes are unaffected.
+write('forge/biome_modifier/sky_spire.json', {
+  type: 'forge:add_features',
+  biomes: AERIE_BIOMES.map(b => b.biome),
+  features: `${MOD}:sky_spire`,
+  step: 'surface_structures',
 });
 
 console.log(`wrote ${files} dimension files`);

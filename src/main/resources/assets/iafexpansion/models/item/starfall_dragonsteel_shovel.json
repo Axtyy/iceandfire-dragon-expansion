@@ -1,0 +1,6 @@
+{
+  "parent": "iceandfire:item/dragonsteel_lightning_shovel",
+  "textures": {
+    "layer0": "iafexpansion:item/starfall_dragonsteel_shovel"
+  }
+}

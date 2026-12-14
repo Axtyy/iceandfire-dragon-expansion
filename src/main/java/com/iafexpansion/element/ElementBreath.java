@@ -74,6 +74,11 @@ public final class ElementBreath {
             }
         }
 
+        // Starfall charges land like small meteors.
+        if (charge && element == DragonElement.STARFALL) {
+            level.explode(dragon, center.getX() + 0.5, center.getY() + 0.5, center.getZ() + 0.5, 1.2F + stage * 0.35F,
+                grief ? Level.ExplosionInteraction.MOB : Level.ExplosionInteraction.NONE);
+        }
         float baseDamage = charge
             ? Math.max(1, stage - 1) * 2.0F
             : (float) (stage * ExpansionConfig.BREATH_DAMAGE.get());
@@ -151,6 +156,10 @@ public final class ElementBreath {
             }
             case BLACK_FROST -> EntityDataProvider.getCapability(target).ifPresent(data -> data.frozenData.setFrozen(target, 60 * stage * scale));
             case MATRIX -> target.addEffect(new MobEffectInstance(ModEffects.GLITCHED.get(), (60 + stage * 20) * scale, 0));
+            case STARFALL -> {
+                target.addEffect(new MobEffectInstance(MobEffects.GLOWING, (120 + stage * 40) * scale, 0));
+                target.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 20, 0));
+            }
         }
     }
 
@@ -277,6 +286,7 @@ public final class ElementBreath {
             }
             case BLACK_FROST -> IafDragonDestructionManager.transformBlockIce(in);
             case MATRIX -> in; // code rain leaves the world alone
+            case STARFALL -> in; // starfire itself does not change blocks; its charges blast craters
         };
     }
 
@@ -342,6 +352,7 @@ public final class ElementBreath {
             case AURUM -> new BlockParticleOption(ParticleTypes.BLOCK, Blocks.GOLD_BLOCK.defaultBlockState());
             case BLACK_FROST -> ParticleTypes.SNOWFLAKE;
             case MATRIX -> new net.minecraft.core.particles.DustParticleOptions(new org.joml.Vector3f(0.2F, 1.0F, 0.4F), 1.3F);
+            case STARFALL -> ParticleTypes.END_ROD;
         };
     }
 
@@ -357,6 +368,7 @@ public final class ElementBreath {
             case AURUM -> ParticleTypes.WAX_ON;
             case BLACK_FROST -> ParticleTypes.SOUL;
             case MATRIX -> ParticleTypes.HAPPY_VILLAGER;
+            case STARFALL -> ParticleTypes.FIREWORK;
         };
     }
 
@@ -372,6 +384,7 @@ public final class ElementBreath {
             case AURUM -> SoundEvents.ENCHANTMENT_TABLE_USE;
             case BLACK_FROST -> SoundEvents.GLASS_BREAK;
             case MATRIX -> SoundEvents.NOTE_BLOCK_BIT.value();
+            case STARFALL -> SoundEvents.AMETHYST_BLOCK_RESONATE;
         };
     }
 
@@ -382,6 +395,7 @@ public final class ElementBreath {
             case CINDER -> SoundEvents.BLAZE_SHOOT;
             case TEMPEST -> SoundEvents.ENDER_DRAGON_FLAP;
             case MATRIX -> SoundEvents.BEACON_POWER_SELECT;
+            case STARFALL -> SoundEvents.FIREWORK_ROCKET_LARGE_BLAST;
             default -> SoundEvents.ENDER_DRAGON_SHOOT;
         };
     }
@@ -399,6 +413,7 @@ public final class ElementBreath {
             case AURUM -> Blocks.GOLD_BLOCK.defaultBlockState();
             case BLACK_FROST -> Blocks.BLUE_ICE.defaultBlockState();
             case MATRIX -> Blocks.EMERALD_BLOCK.defaultBlockState();
+            case STARFALL -> Blocks.GLOWSTONE.defaultBlockState();
         };
     }
 }
