@@ -34,6 +34,11 @@ public final class ClientSetup {
     }
 
     @SubscribeEvent
+    public static void onDimensionEffects(net.minecraftforge.client.event.RegisterDimensionSpecialEffectsEvent event) {
+        event.register(new net.minecraft.resources.ResourceLocation(IafExpansion.MODID, "dread_lands"), new DreadLandsEffects());
+    }
+
+    @SubscribeEvent
     public static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(() -> MenuScreens.register(ModBlocks.FORGE_MENU.get(), ElementForgeScreen::new));
     }

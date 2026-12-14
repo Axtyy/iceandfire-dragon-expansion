@@ -136,6 +136,7 @@ public class TexGen {
         count += recolor("textures/item/dread_sword.png", "textures/item/gravebone_blade.png", tint(195, 0.3f, 1.2f));
         count += recolor("textures/item/dragon_horn.png", "textures/item/dread_horn.png", tint(190, 0.45f, 0.8f));
         count += recolor("textures/item/scales_silver.png", "textures/item/black_frost_scales.png", BLACK_FROST);
+        count += recolor("textures/item/dread_key.png", "textures/item/dread_sigil.png", tint(190, 0.6f, 1.3f));
         drawEffectIcons();
         System.out.println("Generated " + count + " textures into " + OUT);
     }

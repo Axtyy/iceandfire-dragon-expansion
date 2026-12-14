@@ -430,6 +430,123 @@ public class ExpansionGameTests {
         helper.succeed();
     }
 
+    /** The Dread Lands dimension exists and generates its frozen biomes (including Biomes O' Plenty ones). */
+    @GameTest(template = "empty", timeoutTicks = 600)
+    public static void dreadLandsGenerate(GameTestHelper helper) {
+        ServerLevel dread = helper.getLevel().getServer().getLevel(com.iafexpansion.dread.DreadLands.KEY);
+        helper.assertTrue(dread != null, "the Dread Lands dimension is not loaded");
+        java.util.Set<String> allowed = java.util.Set.of("iafexpansion:bone_fields", "iafexpansion:dread_wastes", "iafexpansion:black_ice_sea",
+            "biomesoplenty:tundra", "biomesoplenty:dead_forest", "biomesoplenty:muskeg", "biomesoplenty:wasteland_steppe");
+        java.util.Set<String> seen = new java.util.TreeSet<>();
+        java.util.Map<String, Integer> tops = new java.util.TreeMap<>();
+        for (int i = 0; i < 12; i++) {
+            int x = 3000 + (i % 4) * 700, z = -2000 + (i / 4) * 900;
+            dread.getChunk(x >> 4, z >> 4);
+            int y = dread.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.OCEAN_FLOOR, x, z);
+            BlockPos ground = new BlockPos(x, y - 1, z);
+            String biome = dread.getBiome(ground.above()).unwrapKey().map(k -> k.location().toString()).orElse("?");
+            helper.assertTrue(allowed.contains(biome), "unexpected biome in the Dread Lands: " + biome);
+            seen.add(biome);
+            tops.merge(net.minecraftforge.registries.ForgeRegistries.BLOCKS.getKey(dread.getBlockState(ground).getBlock()).toString(), 1, Integer::sum);
+        }
+        IafExpansion.LOGGER.info("[gametest] dread lands biomes {} ground {}", seen, tops);
+        helper.assertTrue(seen.size() >= 2, "only one biome found: " + seen);
+        helper.succeed();
+    }
+
+    /** A Dread Sigil opens a portal in a Mausoleum; travelling in builds Rimehold and a shrine; travelling out returns home. */
+    @GameTest(template = "empty", timeoutTicks = 1200)
+    public static void dreadPortalRoundTrip(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        // A small mock Mausoleum: Dread stone floor and walls.
+        for (int x = 2; x <= 12; x++) {
+            for (int z = 2; z <= 12; z++) {
+                helper.setBlock(new BlockPos(x, 1, z), com.github.alexthe666.iceandfire.block.IafBlockRegistry.DREAD_STONE_TILE.get());
+                if (x == 2 || x == 12 || z == 2 || z == 12) {
+                    helper.setBlock(new BlockPos(x, 2, z), com.github.alexthe666.iceandfire.block.IafBlockRegistry.DREAD_STONE_BRICKS.get());
+                }
+            }
+        }
+        BlockPos floor = helper.absolutePos(new BlockPos(7, 1, 7));
+        helper.assertTrue(com.iafexpansion.dread.DreadLands.isInsideMausoleum(level, floor), "mock mausoleum not recognised");
+        helper.assertTrue(com.iafexpansion.dread.DreadLands.openPortal(level, floor, net.minecraft.core.Direction.UP), "portal did not open");
+        helper.assertTrue(level.getBlockState(floor.above()).is(com.github.alexthe666.iceandfire.block.IafBlockRegistry.DREAD_PORTAL.get()), "no portal block");
+
+        net.minecraft.server.level.ServerPlayer player = net.minecraftforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DreadTester"));
+        player.setPos(floor.getX() + 0.5, floor.getY() + 1, floor.getZ() + 0.5);
+        // (The final cross-dimension teleport is vanilla code and needs a real network connection, so the test checks everything up to it.)
+        BlockPos arrival = com.iafexpansion.dread.DreadLands.prepareArrival(player);
+        var data = com.iafexpansion.dread.DreadData.get(level.getServer());
+        helper.assertTrue(data.isRimeholdBuilt(), "Rimehold was not built");
+        ServerLevel dread = level.getServer().getLevel(com.iafexpansion.dread.DreadLands.KEY);
+        helper.assertTrue(dread.getBlockState(arrival).getCollisionShape(dread, arrival).isEmpty()
+            && !dread.getBlockState(arrival.below()).getCollisionShape(dread, arrival.below()).isEmpty(), "arrival spot is not standable");
+        boolean shrinePortal = false;
+        for (BlockPos p : BlockPos.betweenClosed(arrival.offset(-3, -2, -4), arrival.offset(3, 3, 2))) {
+            if (dread.getBlockState(p).is(com.github.alexthe666.iceandfire.block.IafBlockRegistry.DREAD_PORTAL.get())) {
+                shrinePortal = true;
+            }
+        }
+        helper.assertTrue(shrinePortal, "no return portal at the arrival shrine");
+
+        // Rimehold: walls of Dread bricks and a throne.
+        BlockPos c = data.rimeholdCenter();
+        int bricks = 0;
+        for (BlockPos p : BlockPos.betweenClosed(c.offset(-31, 0, -31), c.offset(31, 12, 31))) {
+            if (com.github.alexthe666.iceandfire.entity.util.DragonUtils.isDreadBlock(dread.getBlockState(p))) {
+                bricks++;
+            }
+        }
+        IafExpansion.LOGGER.info("[gametest] Rimehold at {} with {} dread blocks", c.toShortString(), bricks);
+        helper.assertTrue(bricks > 5000, "Rimehold looks incomplete: " + bricks + " dread blocks");
+
+        // The boss: Black Frost with the Queen riding.
+        data.summonBoss(dread, null);
+        var frosts = dread.getEntitiesOfClass(BlackFrostDragon.class, new AABB(c).inflate(40));
+        helper.assertTrue(frosts.size() == 1, "expected Black Frost at Rimehold, found " + frosts.size());
+        helper.assertTrue(frosts.get(0).getPassengers().stream().anyMatch(p -> p instanceof EntityDreadQueen), "the Queen is not riding");
+        frosts.forEach(f -> {
+            f.getPassengers().forEach(net.minecraft.world.entity.Entity::discard);
+            f.discard();
+        });
+
+        // Back home: beside the Mausoleum portal, not inside it.
+        var home = com.iafexpansion.dread.DreadLands.returnDestination(player);
+        helper.assertTrue(home.level() == level, "would not return to the original dimension");
+        helper.assertTrue(home.pos().closerThan(floor, 6), "would return too far from the portal: " + home.pos().toShortString());
+        helper.assertFalse(level.getBlockState(home.pos()).is(com.github.alexthe666.iceandfire.block.IafBlockRegistry.DREAD_PORTAL.get()), "would return inside the portal");
+
+        helper.succeed();
+    }
+
+    /** Dread Ruins place, and only Dread mobs are offered as spawns in the Dread Lands. */
+    @GameTest(template = "empty", timeoutTicks = 100)
+    public static void dreadRuinsAndSpawns(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(2, 1, 2));
+        helper.assertTrue(com.iafexpansion.world.DreadRuinFeature.placeRuin(level, pos, level.getRandom()), "ruin template not found");
+        int dread = 0;
+        for (BlockPos p : BlockPos.betweenClosed(pos.offset(-12, -2, -12), pos.offset(12, 18, 12))) {
+            if (com.github.alexthe666.iceandfire.entity.util.DragonUtils.isDreadBlock(level.getBlockState(p))) {
+                dread++;
+            }
+        }
+        helper.assertTrue(dread > 10, "ruin placed only " + dread + " dread blocks");
+
+        ServerLevel dreadLands = level.getServer().getLevel(com.iafexpansion.dread.DreadLands.KEY);
+        var monsters = new net.minecraftforge.event.level.LevelEvent.PotentialSpawns(dreadLands, net.minecraft.world.entity.MobCategory.MONSTER, BlockPos.ZERO,
+            net.minecraft.util.random.WeightedRandomList.create(new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(EntityType.ZOMBIE, 100, 1, 4)));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(monsters);
+        helper.assertTrue(monsters.getSpawnerDataList().stream().noneMatch(d -> d.type == EntityType.ZOMBIE), "zombies still spawn in the Dread Lands");
+        helper.assertTrue(monsters.getSpawnerDataList().stream().anyMatch(d -> d.type == com.github.alexthe666.iceandfire.entity.IafEntityRegistry.DREAD_THRALL.get()),
+            "Dread Thralls do not spawn");
+        var animals = new net.minecraftforge.event.level.LevelEvent.PotentialSpawns(dreadLands, net.minecraft.world.entity.MobCategory.CREATURE, BlockPos.ZERO,
+            net.minecraft.util.random.WeightedRandomList.create(new net.minecraft.world.level.biome.MobSpawnSettings.SpawnerData(EntityType.COW, 10, 1, 4)));
+        net.minecraftforge.common.MinecraftForge.EVENT_BUS.post(animals);
+        helper.assertTrue(animals.getSpawnerDataList().isEmpty(), "animals still spawn in the Dread Lands");
+        helper.succeed();
+    }
+
     /** A roost generates with converted terrain and a resident dragon of the right element. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void roostGenerates(GameTestHelper helper) {

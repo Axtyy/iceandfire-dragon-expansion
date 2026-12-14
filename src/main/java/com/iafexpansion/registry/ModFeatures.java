@@ -15,6 +15,7 @@ import java.util.Map;
 public final class ModFeatures {
     public static final DeferredRegister<Feature<?>> FEATURES = DeferredRegister.create(ForgeRegistries.FEATURES, IafExpansion.MODID);
     public static final Map<DragonElement, RegistryObject<Feature<NoneFeatureConfiguration>>> ROOSTS = new EnumMap<>(DragonElement.class);
+    public static final RegistryObject<Feature<NoneFeatureConfiguration>> DREAD_RUIN = FEATURES.register("dread_ruin", com.iafexpansion.world.DreadRuinFeature::new);
 
     static {
         for (DragonElement e : DragonElement.values()) {

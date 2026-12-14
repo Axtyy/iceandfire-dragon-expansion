@@ -50,6 +50,7 @@ public final class ModItems {
     public static RegistryObject<Item> GRAVEBONE;
     public static RegistryObject<Item> GRAVEBONE_BLADE;
     public static RegistryObject<Item> DREAD_HORN;
+    public static RegistryObject<Item> DREAD_SIGIL;
 
     static {
         for (DragonElement e : DragonElement.values()) {
@@ -98,6 +99,7 @@ public final class ModItems {
         GRAVEBONE = add("gravebone", () -> new Item(new Item.Properties().rarity(Rarity.RARE)));
         GRAVEBONE_BLADE = add("gravebone_blade", () -> new GraveboneBladeItem(new Item.Properties().rarity(Rarity.EPIC)));
         DREAD_HORN = add("dread_horn", () -> new DreadHornItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC)));
+        DREAD_SIGIL = add("dread_sigil", () -> new com.iafexpansion.item.DreadSigilItem(new Item.Properties().stacksTo(16).rarity(Rarity.RARE)));
     }
 
     private static Map<ArmorItem.Type, RegistryObject<Item>> armorSet(DragonElement e, ElementArmorItem.Kind kind) {

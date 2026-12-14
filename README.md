@@ -19,6 +19,14 @@ Roosts only generate in newly explored chunks, at least 800 blocks from world sp
 
 Each element has dragonsteel tools and armor (crafted from dragonsteel made in its elemental dragonforge, which needs that dragon's breath), scale armor, blood, heart and meat. With JEI installed, every egg and drop has an info page explaining how to get it; with Jade installed, looking at any dragon shows its color, stage, gender and owner.
 
+## The Dread Lands
+
+A frozen dimension under eternal night: Biomes O' Plenty's Dead Forest, Tundra, Muskeg and Wasteland Steppe plus the Bone Fields, Dread Wastes and Black Ice Sea, haunted by Ice and Fire's Dread mobs and dotted with Ice and Fire's (previously unused) Dread Ruins.
+
+- **Getting in:** craft a **Dread Sigil** (4 dread shards around an Eye of Ender), find a Mausoleum (`/locate structure iceandfire:mausoleum`), stand on its Dread stone floor and use the sigil. A Dread Portal opens.
+- **Getting out:** you arrive at a small shrine with a return portal; it takes you back beside the portal you came through.
+- **Rimehold:** the Dread Queen's citadel stands at the centre of the dimension (X 0, Z 0). Walk into its courtyard and the Queen and Black Frost rise to fight. After they fall, Rimehold stays quiet for an hour.
+
 ## Commands
 
 - `/dragons` lists your tamed dragons (Ice and Fire and expansion) with clickable coordinates, loaded or not.
@@ -29,6 +37,7 @@ Each element has dragonsteel tools and armor (crafted from dragonsteel made in i
 
 - Minecraft 1.20.1, Forge 47+
 - Ice and Fire 2.1.13 (1.20.1) and Citadel 2.4.1+
+- Biomes O' Plenty 18+ (and TerraBlender, which it needs): the Dread Lands use its biomes
 - Optional: JEI, Jade
 
 Install on the server **and** every client. Settings (spawn rates, breath damage, griefing, Black Frost stats) are in `config/iafexpansion-common.toml`.
@@ -41,6 +50,7 @@ The third-party mod jars are not included in this repository. Put these files in
 - `citadel-2.6.3-1.20.1.jar`
 - `jei-1.20.1-forge-15.75.0.244.jar` (compile-only)
 - `Jade-1.20.1-Forge-11.13.3.jar` (compile-only)
+- `BiomesOPlenty-1.20.1-18.0.0.592.jar` and `TerraBlender-forge-1.20.1-3.0.1.11.jar` (runtime, for dev runs and tests)
 
 Then, with Java 17:
 
@@ -50,7 +60,7 @@ Then, with Java 17:
 ./gradlew runClient            # dev client
 ```
 
-`tools/datagen.js` (Node.js) regenerates the JSON resources and `tools/TexGen.java` regenerates the placeholder textures from Ice and Fire's (`java tools/TexGen.java <iceandfire assets dir> src/main/resources/assets/iafexpansion`).
+`tools/dimgen.js` (Node.js) regenerates the Dread Lands data from vanilla's worldgen files, `tools/datagen.js` regenerates the JSON resources and `tools/TexGen.java` regenerates the placeholder textures from Ice and Fire's (`java tools/TexGen.java <iceandfire assets dir> src/main/resources/assets/iafexpansion`).
 
 ## License
 

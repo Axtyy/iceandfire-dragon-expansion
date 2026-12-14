@@ -85,6 +85,19 @@ const lang = {
   'message.iafexpansion.dread_horn_day': 'The horn is silent. Black Frost only answers at night.',
   'message.iafexpansion.black_frost_summoned': 'The sky freezes over. Black Frost and the Dread Queen answer the horn!',
   'gui.iafexpansion.forge_needs_breath': 'Needs dragon breath',
+  'item.iafexpansion.dread_sigil': 'Dread Sigil',
+  'item.iafexpansion.dread_sigil.desc': 'Use it on the floor inside a Mausoleum to open a portal to the Dread Lands.',
+  'message.iafexpansion.dread_sigil_inside': 'You are already in the Dread Lands.',
+  'message.iafexpansion.dread_sigil_need_mausoleum': 'The sigil only answers inside a Mausoleum.',
+  'message.iafexpansion.dread_sigil_need_floor': 'Use the sigil on the Mausoleum floor, with three blocks of open space above.',
+  'message.iafexpansion.dread_portal_opened': 'The Seal Below cracks. A Dread Portal opens.',
+  'message.iafexpansion.dread_enter': 'You enter the Dread Lands. Rimehold, the Queen\'s citadel, lies at X %s, Z %s. Step into the portal to return.',
+  'message.iafexpansion.rimehold_awakens': 'The Dread Queen rises from her throne, and Black Frost answers!',
+  'message.iafexpansion.black_frost_defeated': 'Black Frost has fallen. Rimehold falls silent... for now.',
+  'biome.iafexpansion.bone_fields': 'Bone Fields',
+  'biome.iafexpansion.dread_wastes': 'Dread Wastes',
+  'biome.iafexpansion.black_ice_sea': 'Black Ice Sea',
+  'jei.iafexpansion.dread_sigil': 'Craft it from dread shards (dropped by Dread mobs) and an Eye of Ender. Find a Mausoleum (/locate structure iceandfire:mausoleum), stand on its Dread stone floor and use the sigil: a Dread Portal opens. In the Dread Lands, Ice and Fire\'s Dread mobs roam frozen wastes and old ruins, and Rimehold, the Dread Queen\'s citadel, stands at the centre (X 0, Z 0). Walk into its courtyard to face the Queen and Black Frost. Step back into a portal to return.',
 };
 
 const item = (id, model) => write(path.join(ASSETS, 'models', 'item', `${id}.json`), model);
@@ -227,6 +240,7 @@ generated('black_frost_heart');
 generated('black_frost_scales');
 generated('gravebone');
 item('gravebone_blade', { parent: 'iceandfire:item/dread_sword', textures: { layer0: `${MOD}:item/gravebone_blade` } });
+generated('dread_sigil');
 item('dread_horn', { parent: 'minecraft:item/generated', textures: { layer0: `${MOD}:item/dread_horn` } });
 shaped('gravebone_blade', [' G ', ' G ', ' S '], { G: { item: `${MOD}:gravebone` }, S: { item: 'minecraft:stick' } });
 shaped('dread_horn', ['S S', 'SDS', ' G '], { S: { item: 'iceandfire:dread_shard' }, D: { item: 'iceandfire:dragonbone' }, G: { item: 'minecraft:goat_horn' } });

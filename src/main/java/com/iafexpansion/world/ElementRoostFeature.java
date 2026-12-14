@@ -58,7 +58,8 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
         if (chance <= 0 || random.nextInt(chance) != 0) {
             return false;
         }
-        BlockPos origin = this.findOrigin(level, context.origin());
+        BlockPos o = context.origin();
+        BlockPos origin = this.findOrigin(level, new BlockPos((o.getX() & ~15) + 8, o.getY(), (o.getZ() & ~15) + 8));
         if (origin == null || !IafWorldRegistry.isFarEnoughFromSpawn(level, origin)) {
             return false;
         }
@@ -87,12 +88,28 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
         this.generateSurface(level, origin, radius, random);
         this.generateShell(level, origin, radius, random);
         this.hollowOut(level, origin, radius - 2);
-        this.generateDecoration(level, origin, radius + 13, male, random);
+        this.generateDecoration(level, origin, Math.min(radius + 6, 23), male, random);
         this.spawnDragon(level, this.surface(level, origin), radius, male, random);
         return true;
     }
 
     // ---------------------------------------------------------------------------------------------- placement helpers
+
+    /**
+     * During world generation a feature may only write to its own chunk and the chunks right around it.
+     * Writes beyond that are skipped instead of being refused (and logged) by Minecraft.
+     */
+    private static boolean canWrite(WorldGenLevel level, BlockPos pos) {
+        if (level instanceof WorldGenRegion region) {
+            net.minecraft.world.level.ChunkPos center = region.getCenter();
+            return Math.abs((pos.getX() >> 4) - center.x) <= 1 && Math.abs((pos.getZ() >> 4) - center.z) <= 1;
+        }
+        return true;
+    }
+
+    private static boolean set(WorldGenLevel level, BlockPos pos, BlockState state) {
+        return canWrite(level, pos) && level.setBlock(pos, state, 2);
+    }
 
     /** The worldgen-only heightmap is valid while a chunk generates; outside world generation use the live one. */
     private static Heightmap.Types surfaceMap(WorldGenLevel level) {
@@ -173,8 +190,8 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
         Block out = null;
         switch (this.element) {
             case BLOSSOM -> {
-                if (grass || path) out = Blocks.MOSS_BLOCK;
-                else if (gravel || dirt) out = Blocks.ROOTED_DIRT;
+                if (grass || path || gravel) out = Blocks.MOSS_BLOCK;
+                else if (dirt) out = Blocks.ROOTED_DIRT;
                 else if (cobble) out = Blocks.MOSSY_COBBLESTONE;
                 else if (stone) out = Blocks.MOSSY_STONE_BRICKS;
                 else if (state.is(BlockTags.LEAVES)) out = Blocks.FLOWERING_AZALEA_LEAVES;
@@ -247,42 +264,42 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
                 if (base.is(Blocks.MOSS_BLOCK)) {
                     int r = random.nextInt(14);
                     if (r < 4) {
-                        level.setBlock(above, Blocks.PINK_PETALS.defaultBlockState().setValue(PinkPetalsBlock.AMOUNT, 1 + random.nextInt(4))
-                            .setValue(PinkPetalsBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random)), 2);
+                        set(level, above, Blocks.PINK_PETALS.defaultBlockState().setValue(PinkPetalsBlock.AMOUNT, 1 + random.nextInt(4))
+                            .setValue(PinkPetalsBlock.FACING, Direction.Plane.HORIZONTAL.getRandomDirection(random)));
                     } else if (r == 4) {
-                        level.setBlock(above, Blocks.PINK_TULIP.defaultBlockState(), 2);
+                        set(level, above, Blocks.PINK_TULIP.defaultBlockState());
                     } else if (r == 5) {
-                        level.setBlock(above, Blocks.ALLIUM.defaultBlockState(), 2);
+                        set(level, above, Blocks.ALLIUM.defaultBlockState());
                     } else if (r == 6) {
-                        level.setBlock(above, Blocks.FLOWERING_AZALEA.defaultBlockState(), 2);
+                        set(level, above, Blocks.FLOWERING_AZALEA.defaultBlockState());
                     } else if (r == 7) {
-                        level.setBlock(above, Blocks.MOSS_CARPET.defaultBlockState(), 2);
+                        set(level, above, Blocks.MOSS_CARPET.defaultBlockState());
                     }
                 }
             }
             case TIDE -> {
                 if (base.is(Blocks.MUD) && random.nextInt(25) == 0) {
-                    level.setBlock(above, Blocks.SEA_PICKLE.defaultBlockState(), 2);
+                    set(level, above, Blocks.SEA_PICKLE.defaultBlockState());
                 }
             }
             case DUNE -> {
                 if (base.is(Blocks.SAND) && random.nextInt(30) == 0) {
-                    level.setBlock(above, Blocks.DEAD_BUSH.defaultBlockState(), 2);
+                    set(level, above, Blocks.DEAD_BUSH.defaultBlockState());
                 }
             }
             case CINDER -> {
                 if (base.isSolidRender(level, ground) && random.nextInt(12) == 0) {
-                    level.setBlock(above, Blocks.FIRE.defaultBlockState(), 2);
+                    set(level, above, Blocks.FIRE.defaultBlockState());
                 }
             }
             case TEMPEST -> {
                 if (base.is(Blocks.SNOW_BLOCK) && random.nextInt(3) == 0) {
-                    level.setBlock(above, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + random.nextInt(2)), 2);
+                    set(level, above, Blocks.SNOW.defaultBlockState().setValue(SnowLayerBlock.LAYERS, 1 + random.nextInt(2)));
                 }
             }
             case ECLIPSE -> {
                 if (base.is(Blocks.PODZOL) && random.nextInt(35) == 0) {
-                    level.setBlock(above, Blocks.WITHER_ROSE.defaultBlockState(), 2);
+                    set(level, above, Blocks.WITHER_ROSE.defaultBlockState());
                 }
             }
             default -> {
@@ -298,7 +315,7 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
         for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-radius, 0, -radius), origin.offset(radius, height, radius))) {
             int dy = pos.getY() - origin.getY();
             if (pos.distSqr(origin) <= area && dy < 2 + random.nextInt(height) && !level.isEmptyBlock(pos.below())) {
-                level.setBlock(pos, level.isEmptyBlock(pos.above()) ? this.transform(Blocks.GRASS_BLOCK) : this.transform(Blocks.DIRT), 2);
+                set(level, pos, level.isEmptyBlock(pos.above()) ? this.transform(Blocks.GRASS_BLOCK) : this.transform(Blocks.DIRT));
             }
         }
     }
@@ -309,9 +326,9 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
         for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-radius, -height, -radius), origin.offset(radius, 1, radius))) {
             double d = pos.distSqr(origin);
             if (d < area) {
-                level.setBlock(pos, random.nextBoolean() ? this.transform(Blocks.GRAVEL) : this.transform(Blocks.DIRT), 2);
+                set(level, pos, random.nextBoolean() ? this.transform(Blocks.GRAVEL) : this.transform(Blocks.DIRT));
             } else if (d == area) {
-                level.setBlock(pos, this.transform(Blocks.COBBLESTONE), 2);
+                set(level, pos, this.transform(Blocks.COBBLESTONE));
             }
         }
     }
@@ -322,7 +339,7 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
         BlockPos up = origin.above(height - 1);
         for (BlockPos pos : BlockPos.betweenClosed(up.offset(-radius, 0, -radius), up.offset(radius, height, radius))) {
             if (pos.distSqr(origin) <= area) {
-                level.setBlock(pos, Blocks.AIR.defaultBlockState(), 2);
+                set(level, pos, Blocks.AIR.defaultBlockState());
             }
         }
     }
@@ -343,7 +360,7 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
                 if (!state.isAir() && !(state.getBlock() instanceof BaseEntityBlock) && state.getDestroySpeed(level, pos) >= 0.0F) {
                     BlockState transformed = this.transform(state);
                     if (transformed != state) {
-                        level.setBlock(pos, transformed, 2);
+                        set(level, pos, transformed);
                     }
                 }
             }
@@ -363,7 +380,7 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             if (random.nextInt(250) == 0) {
                 this.heap(level, random, top, this.heapBlock());
             }
-            if (distance > 0.5 && random.nextInt(250) == 0) {
+            if (distance > 0.5 && random.nextInt(250) == 0 && canWrite(level, top.offset(4, 0, 4)) && canWrite(level, top.offset(-4, 0, -4))) {
                 new WorldGenRoostBoulder(cobble, random.nextInt(3), true).generate(level, random, top);
             }
             if (distance < 0.3 && random.nextInt(male ? 40 : 60) == 0) {
@@ -372,7 +389,7 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             if (distance < 0.3 && random.nextInt(male ? 120 : 170) == 0) {
                 this.placeChest(level, top, random);
             }
-            if (random.nextInt(1200) == 0) {
+            if (random.nextInt(1200) == 0 && canWrite(level, top.offset(8, 0, 8)) && canWrite(level, top.offset(-8, 0, -8))) {
                 new WorldGenRoostArch(cobble).generate(level, random, top);
             }
         }
@@ -387,7 +404,7 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             BlockPos up = position.above(i);
             for (BlockPos p : BlockPos.betweenClosed(up.offset(-layer, 0, -layer), up.offset(layer, 0, layer))) {
                 if (p.distSqr(position) <= area) {
-                    level.setBlock(p, block.defaultBlockState(), 2);
+                    set(level, p, block.defaultBlockState());
                 }
             }
         }
@@ -421,19 +438,19 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
                 BlockState there = level.getBlockState(at);
                 BlockState below = level.getBlockState(at.below());
                 if (below.getBlock() instanceof BlockGoldPile) {
-                    level.setBlock(at.below(), pile.defaultBlockState().setValue(BlockGoldPile.LAYERS, 8), 2);
+                    set(level, at.below(), pile.defaultBlockState().setValue(BlockGoldPile.LAYERS, 8));
                     if (there.isAir()) {
-                        level.setBlock(at, pile.defaultBlockState().setValue(BlockGoldPile.LAYERS, 1 + random.nextInt(7)), 2);
+                        set(level, at, pile.defaultBlockState().setValue(BlockGoldPile.LAYERS, 1 + random.nextInt(7)));
                     }
                 } else if ((there.isAir() || there.canBeReplaced()) && below.isSolidRender(level, at.below())) {
-                    level.setBlock(at, pile.defaultBlockState().setValue(BlockGoldPile.LAYERS, 1 + random.nextInt(7)), 2);
+                    set(level, at, pile.defaultBlockState().setValue(BlockGoldPile.LAYERS, 1 + random.nextInt(7)));
                 }
             }
         }
         if (this.element == DragonElement.AURUM && random.nextBoolean()) {
             BlockPos at = this.surface(level, origin);
             if (level.getBlockState(at.below()).getBlock() instanceof BlockGoldPile) {
-                level.setBlock(at.below(), Blocks.GOLD_BLOCK.defaultBlockState(), 2);
+                set(level, at.below(), Blocks.GOLD_BLOCK.defaultBlockState());
             }
         }
     }
@@ -443,7 +460,7 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             return;
         }
         Direction facing = Direction.Plane.HORIZONTAL.getRandomDirection(random);
-        if (level.setBlock(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing), 2)
+        if (set(level, pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing))
             && level.getBlockEntity(pos) instanceof ChestBlockEntity chest) {
             String table = switch (this.element.family) {
                 case FIRE -> "chest/fire_dragon_roost";
@@ -495,9 +512,9 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
                 continue;
             }
             int pick = random.nextInt(12);
-            level.setBlock(ground, (pick == 0 ? Blocks.LIME_CONCRETE : pick < 3 ? Blocks.GREEN_CONCRETE : Blocks.BLACK_CONCRETE).defaultBlockState(), 2);
+            set(level, ground, (pick == 0 ? Blocks.LIME_CONCRETE : pick < 3 ? Blocks.GREEN_CONCRETE : Blocks.BLACK_CONCRETE).defaultBlockState());
             if (level.getBlockState(top).canBeReplaced()) {
-                level.setBlock(top, Blocks.AIR.defaultBlockState(), 2);
+                set(level, top, Blocks.AIR.defaultBlockState());
             }
         }
         // Data pillars around the edge.
@@ -510,7 +527,7 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             for (int h = 0; h < height; h++) {
                 BlockState block = h == height - 1 ? Blocks.VERDANT_FROGLIGHT.defaultBlockState()
                     : (h % 2 == 0 ? Blocks.BLACK_CONCRETE : Blocks.LIME_STAINED_GLASS).defaultBlockState();
-                level.setBlock(base.above(h), block, 2);
+                set(level, base.above(h), block);
             }
         }
         // The floating glitched cube.
@@ -530,9 +547,9 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             } else {
                 block = (random.nextInt(5) == 0 ? Blocks.GREEN_STAINED_GLASS : Blocks.LIME_STAINED_GLASS).defaultBlockState();
             }
-            level.setBlock(pos.immutable(), block, 2);
+            set(level, pos.immutable(), block);
         }
-        level.setBlock(center, Blocks.VERDANT_FROGLIGHT.defaultBlockState(), 2);
+        set(level, center, Blocks.VERDANT_FROGLIGHT.defaultBlockState());
         // Hoard, chest and the resident dragon.
         for (int i = 0; i < 3 + random.nextInt(3); i++) {
             this.treasurePile(level, random, origin.offset(random.nextInt(9) - 4, 0, random.nextInt(9) - 4));
@@ -557,14 +574,14 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
                 continue;
             }
             if (d < 1.0 && pos.getY() > origin.getY() - 1) {
-                level.setBlock(pos, Blocks.CAVE_AIR.defaultBlockState(), 2);
+                set(level, pos, Blocks.CAVE_AIR.defaultBlockState());
             } else if (d < 1.35 && !state.isAir() && state.getFluidState().isEmpty()) {
                 if (pos.getY() <= origin.getY() - 1) {
-                    level.setBlock(pos, floor, 2);
+                    set(level, pos, floor);
                 } else if (this.element == DragonElement.AURUM && random.nextInt(12) == 0) {
-                    level.setBlock(pos, Blocks.RAW_GOLD_BLOCK.defaultBlockState(), 2);
+                    set(level, pos, Blocks.RAW_GOLD_BLOCK.defaultBlockState());
                 } else if (this.element == DragonElement.ECHO && random.nextInt(4) == 0) {
-                    level.setBlock(pos, Blocks.SCULK.defaultBlockState(), 2);
+                    set(level, pos, Blocks.SCULK.defaultBlockState());
                 }
             }
         }
@@ -572,7 +589,7 @@ public class ElementRoostFeature extends Feature<NoneFeatureConfiguration> {
             for (int i = 0; i < 3; i++) {
                 BlockPos p = this.floorBelow(level, origin.offset(random.nextInt(rx) - rx / 2, 2, random.nextInt(rx) - rx / 2));
                 if (level.isEmptyBlock(p)) {
-                    level.setBlock(p, Blocks.SCULK_SHRIEKER.defaultBlockState(), 2);
+                    set(level, p, Blocks.SCULK_SHRIEKER.defaultBlockState());
                 }
             }
         }
