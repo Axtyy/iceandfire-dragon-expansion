@@ -21,6 +21,8 @@ A Forge 1.20.1 addon for [Ice and Fire](https://www.curseforge.com/minecraft/mc-
 
 Roosts only generate in newly explored chunks, at least 800 blocks from world spawn. Eggs come from harvesting the body of an adult female (empty hand) or from breeding two tamed dragons of the same element.
 
+Every dragon also wears its own signature parts on top of Ice and Fire's body, which follow its animations: Blossom's petal collar, Tide's fin crest, Dune's desert sail, Cinder's volcanic horns and magma vents, Echo's glowing sculk tendrils, Tempest's storm plume, Eclipse's crescent horns, Aurum's gold crown, Matrix's orbiting glitch cubes, Starfall's comet-crystal horns, Black Frost's icicles and ribs, and Twinfang's flame and ice spines (see docs/showcase/parts).
+
 Every dragon has its own patterned skin (petal rosettes, wave bands, desert diamondback stripes, glowing lava cracks and sculk rings, lightning streaks, starfields, gold scales) with markings that glow in the dark. Black Frost is a true undead dragon: exposed ribs and spine, a bare skull, torn wings and glowing frost cracks.
 
 Each element has dragonsteel tools and armor (crafted from dragonsteel made in its elemental dragonforge, which needs that dragon's breath), scale armor, blood, heart and meat. With JEI installed, every egg and drop has an info page explaining how to get it; with Jade installed, looking at any dragon shows its color, stage, gender and owner.
