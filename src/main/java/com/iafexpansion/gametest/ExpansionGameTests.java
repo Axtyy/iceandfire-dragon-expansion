@@ -720,6 +720,78 @@ public class ExpansionGameTests {
         helper.succeed();
     }
 
+    /** A tamed Aurum (roost dragons spawn with aging off) ages again after loading, and Dragon Meal grows it. */
+    @GameTest(template = "empty", timeoutTicks = 40)
+    public static void tamedAurumGrows(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        EntityDragonBase aurum = (EntityDragonBase) ModEntities.dragon(DragonElement.AURUM).create(level);
+        aurum.setAgeInDays(45);
+        aurum.setAgingDisabled(true);
+        aurum.setTame(true);
+        aurum.setOwnerUUID(java.util.UUID.randomUUID());
+        net.minecraft.nbt.CompoundTag tag = new net.minecraft.nbt.CompoundTag();
+        aurum.saveWithoutId(tag);
+        tag.remove("IafxAgingRestored"); // as saved by an older version
+        EntityDragonBase loaded = (EntityDragonBase) ModEntities.dragon(DragonElement.AURUM).create(level);
+        loaded.load(tag);
+        helper.assertFalse(loaded.isAgingDisabled(), "a tamed Aurum still cannot age after loading");
+        int before = loaded.getAgeInDays();
+        BlockPos at = helper.absolutePos(new BlockPos(3, 2, 3));
+        loaded.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+        level.addFreshEntity(loaded);
+        // Dragon Meal calls growDragon(1) for the owner (a test's fake player never counts as the owner).
+        for (int i = 0; i < 4; i++) {
+            loaded.growDragon(1);
+        }
+        helper.assertTrue(loaded.getAgeInDays() > before, "Dragon Meal did not grow the Aurum (" + before + " -> " + loaded.getAgeInDays() + ")");
+        // Sickly Dragon Meal (aging frozen on purpose) must stay frozen across a reload.
+        loaded.setAgingDisabled(true);
+        net.minecraft.nbt.CompoundTag again = new net.minecraft.nbt.CompoundTag();
+        loaded.saveWithoutId(again);
+        EntityDragonBase reloaded = (EntityDragonBase) ModEntities.dragon(DragonElement.AURUM).create(level);
+        reloaded.load(again);
+        helper.assertTrue(reloaded.isAgingDisabled(), "a deliberately frozen Aurum started aging again");
+        loaded.discard();
+        helper.succeed();
+    }
+
+    /** Every tameable dragon, made the way an egg hatches it, ages over time and grows from Dragon Meal. */
+    @GameTest(template = "empty", timeoutTicks = 200)
+    public static void allDragonsAge(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        java.util.Map<DragonElement, EntityDragonBase> babies = new java.util.EnumMap<>(DragonElement.class);
+        java.util.Map<DragonElement, Integer> startTicks = new java.util.EnumMap<>(DragonElement.class);
+        int i = 0;
+        for (DragonElement e : DragonElement.values()) {
+            if (!e.hatchable) continue;
+            EntityDragonBase d = (EntityDragonBase) ModEntities.dragon(e).create(level);
+            BlockPos at = helper.absolutePos(new BlockPos(1 + (i % 4) * 3, 2, 1 + (i / 4) * 3));
+            d.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+            d.setTame(true);
+            d.setOwnerUUID(java.util.UUID.randomUUID());
+            d.setHunger(50);
+            level.addFreshEntity(d);
+            helper.assertFalse(d.isAgingDisabled(), e.id() + " cannot age");
+            int before = d.getAgeInDays();
+            d.growDragon(3);
+            helper.assertTrue(d.getAgeInDays() == before + 3, e.id() + " did not grow from Dragon Meal");
+            startTicks.put(e, d.getAgeInTicks());
+            babies.put(e, d);
+            i++;
+        }
+        helper.runAfterDelay(100, () -> {
+            StringBuilder stuck = new StringBuilder();
+            for (var en : babies.entrySet()) {
+                int grew = en.getValue().getAgeInTicks() - startTicks.get(en.getKey());
+                if (grew < 50) stuck.append(en.getKey().id()).append('(').append(grew).append(") ");
+                en.getValue().discard();
+            }
+            IafExpansion.LOGGER.info("[gametest] dragons aging over 100 ticks; stuck: [{}]", stuck);
+            helper.assertTrue(stuck.length() == 0, "these dragons do not age over time: " + stuck);
+            helper.succeed();
+        });
+    }
+
     /** A roost generates with converted terrain and a resident dragon of the right element. */
     @GameTest(template = "empty", timeoutTicks = 100)
     public static void roostGenerates(GameTestHelper helper) {

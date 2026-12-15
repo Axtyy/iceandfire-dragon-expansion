@@ -4,6 +4,7 @@ import com.github.alexthe666.iceandfire.entity.EntityDragonBase;
 import com.iafexpansion.ExpansionConfig;
 import com.iafexpansion.element.DragonElement;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -20,8 +21,29 @@ import org.jetbrains.annotations.NotNull;
  * The legendary golden dragon. Never hatches; a wild one can be won over with gifts of gold blocks while it sleeps.
  */
 public class AurumDragon extends FireFamilyDragon {
+    /** Set once aging has been turned back on for a tamed Aurum (roost dragons spawn with aging disabled). */
+    private static final String AGING_RESTORED = "IafxAgingRestored";
+    private boolean agingRestored;
+
     public AurumDragon(EntityType<? extends EntityDragonBase> type, Level level) {
         super(type, level, DragonElement.AURUM);
+    }
+
+    @Override
+    public void readAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        this.agingRestored = tag.getBoolean(AGING_RESTORED);
+        // Aurums tamed before this fix stayed frozen at their roost age: let them grow again, once.
+        if (this.isTame() && !this.agingRestored) {
+            this.setAgingDisabled(false);
+            this.agingRestored = true;
+        }
+    }
+
+    @Override
+    public void addAdditionalSaveData(@NotNull CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putBoolean(AGING_RESTORED, this.agingRestored);
     }
 
     /** A visitor who sneaks, or who brings gold, does not wake a sleeping Aurum. */
@@ -69,6 +91,9 @@ public class AurumDragon extends FireFamilyDragon {
                 if (this.getRandom().nextInt(ExpansionConfig.AURUM_TAME_CHANCE.get()) == 0) {
                     this.setTame(true);
                     this.setOwnerUUID(player.getUUID());
+                    // Wild roost dragons do not age; a tamed Aurum grows up like any other dragon.
+                    this.setAgingDisabled(false);
+                    this.agingRestored = true;
                     this.setTarget(null);
                     server.sendParticles(ParticleTypes.HEART, this.getX(), this.getY() + this.getBbHeight(), this.getZ(), 12, 1.5, 1.0, 1.5, 0.1);
                     player.displayClientMessage(Component.translatable("message.iafexpansion.aurum_tamed"), true);
