@@ -1,0 +1,197 @@
+{
+ "family": "lightning",
+ "comment": "Tempest: a feathered storm plume with lightning-yellow shafts, cheek feathers, back feathers and a tail fan.",
+ "parts": [
+  {
+   "name": "plume",
+   "bone": "Head",
+   "pivot": [
+    0,
+    -2.2,
+    -1.5
+   ],
+   "rotation": [
+    -55,
+    0,
+    0
+   ],
+   "box": [
+    0,
+    -8,
+    -1.6,
+    0,
+    8,
+    3.2
+   ],
+   "paint": "feather",
+   "glow": true,
+   "sway": [
+    0,
+    6,
+    0.06
+   ]
+  },
+  {
+   "name": "plume_side",
+   "bone": "Head",
+   "pivot": [
+    0.8,
+    -2.2,
+    -1.2
+   ],
+   "rotation": [
+    -50,
+    0,
+    22
+   ],
+   "box": [
+    0,
+    -6.5,
+    -1.4,
+    0,
+    6.5,
+    2.8
+   ],
+   "paint": "feather",
+   "glow": true,
+   "mirror": true,
+   "sway": [
+    0,
+    6,
+    0.07
+   ]
+  },
+  {
+   "name": "cheek",
+   "bone": "Head",
+   "pivot": [
+    2,
+    -0.5,
+    -1
+   ],
+   "rotation": [
+    0,
+    45,
+    10
+   ],
+   "box": [
+    0,
+    -1.4,
+    0,
+    0,
+    2.8,
+    5
+   ],
+   "paint": "feather",
+   "glow": true,
+   "mirror": true,
+   "sway": [
+    1,
+    5,
+    0.08
+   ]
+  },
+  {
+   "name": "back1",
+   "bone": "BodyUpper",
+   "pivot": [
+    0,
+    -1.8,
+    2
+   ],
+   "rotation": [
+    -60,
+    0,
+    0
+   ],
+   "box": [
+    0,
+    -4.5,
+    -1.1,
+    0,
+    4.5,
+    2.2
+   ],
+   "paint": "feather",
+   "glow": true
+  },
+  {
+   "name": "back2",
+   "bone": "BodyLower",
+   "pivot": [
+    0,
+    -1.5,
+    3
+   ],
+   "rotation": [
+    -60,
+    0,
+    0
+   ],
+   "box": [
+    0,
+    -4.5,
+    -1.1,
+    0,
+    4.5,
+    2.2
+   ],
+   "paint": "feather",
+   "glow": true
+  },
+  {
+   "name": "fan_mid",
+   "bone": "Club",
+   "pivot": [
+    0,
+    0.4,
+    6
+   ],
+   "box": [
+    -1.5,
+    0,
+    0,
+    3,
+    0,
+    9
+   ],
+   "paint": "feather",
+   "glow": true,
+   "sway": [
+    1,
+    5,
+    0.06
+   ]
+  },
+  {
+   "name": "fan_side",
+   "bone": "Club",
+   "pivot": [
+    0.8,
+    0.4,
+    5.5
+   ],
+   "rotation": [
+    0,
+    30,
+    0
+   ],
+   "box": [
+    -1.4,
+    0,
+    0,
+    2.8,
+    0,
+    8
+   ],
+   "paint": "feather",
+   "glow": true,
+   "mirror": true,
+   "sway": [
+    1,
+    5,
+    0.07
+   ]
+  }
+ ]
+}

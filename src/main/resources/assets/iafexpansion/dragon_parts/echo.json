@@ -37,7 +37,8 @@
     2,
     8,
     0.07
-   ]
+   ],
+   "spin": null
   },
   {
    "name": "tendril_big_l",
@@ -70,7 +71,8 @@
     2,
     -8,
     0.07
-   ]
+   ],
+   "spin": null
   },
   {
    "name": "tendril_small_r",
@@ -103,7 +105,8 @@
     2,
     10,
     0.09
-   ]
+   ],
+   "spin": null
   },
   {
    "name": "tendril_small_l",
@@ -136,7 +139,8 @@
     2,
     -10,
     0.09
-   ]
+   ],
+   "spin": null
   },
   {
    "name": "pod_body1",
@@ -165,7 +169,8 @@
    ],
    "inflate": 0,
    "glow": true,
-   "sway": null
+   "sway": null,
+   "spin": null
   },
   {
    "name": "feeler_body1_r",
@@ -198,7 +203,8 @@
     2,
     9,
     0.1
-   ]
+   ],
+   "spin": null
   },
   {
    "name": "feeler_body1_l",
@@ -231,7 +237,8 @@
     2,
     -9,
     0.1
-   ]
+   ],
+   "spin": null
   },
   {
    "name": "pod_body2",
@@ -260,7 +267,8 @@
    ],
    "inflate": 0,
    "glow": true,
-   "sway": null
+   "sway": null,
+   "spin": null
   },
   {
    "name": "feeler_body2_r",
@@ -293,7 +301,8 @@
     2,
     9,
     0.08
-   ]
+   ],
+   "spin": null
   },
   {
    "name": "feeler_body2_l",
@@ -326,7 +335,8 @@
     2,
     -9,
     0.08
-   ]
+   ],
+   "spin": null
   },
   {
    "name": "pod_tail1",
@@ -355,7 +365,8 @@
    ],
    "inflate": 0,
    "glow": true,
-   "sway": null
+   "sway": null,
+   "spin": null
   },
   {
    "name": "vent_neck_r",
@@ -384,7 +395,8 @@
    ],
    "inflate": 0,
    "glow": true,
-   "sway": null
+   "sway": null,
+   "spin": null
   },
   {
    "name": "vent_neck_l",
@@ -413,7 +425,8 @@
    ],
    "inflate": 0,
    "glow": true,
-   "sway": null
+   "sway": null,
+   "spin": null
   }
  ]
 }

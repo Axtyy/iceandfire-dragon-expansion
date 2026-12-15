@@ -1,0 +1,198 @@
+{
+ "family": "lightning",
+ "comment": "Starfall: curved comet-crystal horns, a star crystal crown, star shards floating over the spine and a comet tail.",
+ "parts": [
+  {
+   "name": "comet_horn",
+   "bone": "Head",
+   "pivot": [
+    1.3,
+    -2.2,
+    -1.5
+   ],
+   "w": 1.3,
+   "taper": 0.7,
+   "paint": "crystal",
+   "glow": true,
+   "mirror": true,
+   "segments": [
+    {
+     "len": 3,
+     "rot": [
+      -35,
+      0,
+      20
+     ]
+    },
+    {
+     "len": 3,
+     "rot": [
+      -60,
+      0,
+      12
+     ]
+    },
+    {
+     "len": 2.5,
+     "rot": [
+      -80,
+      0,
+      5
+     ]
+    }
+   ]
+  },
+  {
+   "name": "crown",
+   "bone": "Head",
+   "pivot": [
+    0,
+    -2.2,
+    -2.5
+   ],
+   "rotation": [
+    -30,
+    0,
+    0
+   ],
+   "box": [
+    -0.6,
+    -3.5,
+    -0.6,
+    1.2,
+    3.5,
+    1.2
+   ],
+   "paint": "crystal",
+   "glow": true
+  },
+  {
+   "name": "shard1",
+   "bone": "BodyUpper",
+   "pivot": [
+    0,
+    -6,
+    3.5
+   ],
+   "rotation": [
+    45,
+    0,
+    45
+   ],
+   "box": [
+    -0.8,
+    -0.8,
+    -0.8,
+    1.6,
+    1.6,
+    1.6
+   ],
+   "paint": "star",
+   "glow": true,
+   "spin": [
+    1,
+    3
+   ]
+  },
+  {
+   "name": "shard2",
+   "bone": "BodyLower",
+   "pivot": [
+    0,
+    -5.5,
+    3.5
+   ],
+   "rotation": [
+    45,
+    0,
+    45
+   ],
+   "box": [
+    -0.7,
+    -0.7,
+    -0.7,
+    1.4,
+    1.4,
+    1.4
+   ],
+   "paint": "star",
+   "glow": true,
+   "spin": [
+    1,
+    -4
+   ]
+  },
+  {
+   "name": "shard3",
+   "bone": "Tail1",
+   "pivot": [
+    0,
+    -5,
+    3.5
+   ],
+   "rotation": [
+    45,
+    0,
+    45
+   ],
+   "box": [
+    -0.5,
+    -0.5,
+    -0.5,
+    1,
+    1,
+    1
+   ],
+   "paint": "star",
+   "glow": true,
+   "spin": [
+    1,
+    5
+   ]
+  },
+  {
+   "name": "comet_tail",
+   "bone": "Club",
+   "pivot": [
+    0,
+    0,
+    5
+   ],
+   "box": [
+    -0.6,
+    -0.6,
+    0,
+    1.2,
+    1.2,
+    6
+   ],
+   "paint": "crystal",
+   "glow": true
+  },
+  {
+   "name": "comet_tail_side",
+   "bone": "Club",
+   "pivot": [
+    0.6,
+    0,
+    5
+   ],
+   "rotation": [
+    0,
+    25,
+    0
+   ],
+   "box": [
+    -0.45,
+    -0.45,
+    0,
+    0.9,
+    0.9,
+    4.5
+   ],
+   "paint": "crystal",
+   "glow": true,
+   "mirror": true
+  }
+ ]
+}

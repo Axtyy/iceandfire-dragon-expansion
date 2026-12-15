@@ -1,0 +1,526 @@
+{
+ "family": "ice",
+ "comment": "Black Frost: a crown of ice, icicles hanging from the jaw, neck and belly, exposed ribs and ice shards down the spine.",
+ "parts": [
+  {
+   "name": "ice_crown",
+   "bone": "Head",
+   "pivot": [
+    1.8,
+    -2.2,
+    -1
+   ],
+   "w": 1.2,
+   "taper": 0.7,
+   "paint": "icicle",
+   "glow": true,
+   "mirror": true,
+   "segments": [
+    {
+     "len": 3,
+     "rot": [
+      -25,
+      0,
+      22
+     ]
+    },
+    {
+     "len": 2.5,
+     "rot": [
+      -50,
+      0,
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "name": "ice_crown_mid",
+   "bone": "Head",
+   "pivot": [
+    0,
+    -2.2,
+    -1.8
+   ],
+   "rotation": [
+    -20,
+    0,
+    0
+   ],
+   "box": [
+    -0.6,
+    -4.5,
+    -0.6,
+    1.2,
+    4.5,
+    1.2
+   ],
+   "paint": "icicle",
+   "glow": true
+  },
+  {
+   "name": "icicle_Jaw_0",
+   "bone": "Jaw",
+   "pivot": [
+    1.4,
+    0.6,
+    -1.5
+   ],
+   "box": [
+    -0.35,
+    0,
+    -0.35,
+    0.7,
+    2.2,
+    0.7
+   ],
+   "paint": "icicle",
+   "glow": true,
+   "mirror": true
+  },
+  {
+   "name": "icicle_Jaw_1",
+   "bone": "Jaw",
+   "pivot": [
+    1.2,
+    0.6,
+    -3.5
+   ],
+   "box": [
+    -0.35,
+    0,
+    -0.35,
+    0.7,
+    2.0240000000000005,
+    0.7
+   ],
+   "paint": "icicle",
+   "glow": true,
+   "mirror": true
+  },
+  {
+   "name": "icicle_Jaw_2",
+   "bone": "Jaw",
+   "pivot": [
+    0,
+    0.6,
+    -4.8
+   ],
+   "box": [
+    -0.35,
+    0,
+    -0.35,
+    0.7,
+    1.848,
+    0.7
+   ],
+   "paint": "icicle",
+   "glow": true,
+   "mirror": false
+  },
+  {
+   "name": "icicle_Neck2_0",
+   "bone": "Neck2",
+   "pivot": [
+    1.2,
+    2.3,
+    -2
+   ],
+   "box": [
+    -0.35,
+    0,
+    -0.35,
+    0.7,
+    2.6,
+    0.7
+   ],
+   "paint": "icicle",
+   "glow": true,
+   "mirror": true
+  },
+  {
+   "name": "icicle_Neck2_1",
+   "bone": "Neck2",
+   "pivot": [
+    0,
+    2.3,
+    -4
+   ],
+   "box": [
+    -0.35,
+    0,
+    -0.35,
+    0.7,
+    2.3920000000000003,
+    0.7
+   ],
+   "paint": "icicle",
+   "glow": true,
+   "mirror": false
+  },
+  {
+   "name": "icicle_BodyUpper_0",
+   "bone": "BodyUpper",
+   "pivot": [
+    2,
+    5.2,
+    2
+   ],
+   "box": [
+    -0.35,
+    0,
+    -0.35,
+    0.7,
+    3,
+    0.7
+   ],
+   "paint": "icicle",
+   "glow": true,
+   "mirror": true
+  },
+  {
+   "name": "icicle_BodyUpper_1",
+   "bone": "BodyUpper",
+   "pivot": [
+    0,
+    5.2,
+    4.5
+   ],
+   "box": [
+    -0.35,
+    0,
+    -0.35,
+    0.7,
+    2.7600000000000002,
+    0.7
+   ],
+   "paint": "icicle",
+   "glow": true,
+   "mirror": false
+  },
+  {
+   "name": "icicle_BodyUpper_2",
+   "bone": "BodyUpper",
+   "pivot": [
+    1.5,
+    5.2,
+    6
+   ],
+   "box": [
+    -0.35,
+    0,
+    -0.35,
+    0.7,
+    2.52,
+    0.7
+   ],
+   "paint": "icicle",
+   "glow": true,
+   "mirror": true
+  },
+  {
+   "name": "icicle_BodyLower_0",
+   "bone": "BodyLower",
+   "pivot": [
+    2.5,
+    4.5,
+    2
+   ],
+   "box": [
+    -0.35,
+    0,
+    -0.35,
+    0.7,
+    2.6,
+    0.7
+   ],
+   "paint": "icicle",
+   "glow": true,
+   "mirror": true
+  },
+  {
+   "name": "icicle_BodyLower_1",
+   "bone": "BodyLower",
+   "pivot": [
+    0,
+    4.5,
+    4.5
+   ],
+   "box": [
+    -0.35,
+    0,
+    -0.35,
+    0.7,
+    2.3920000000000003,
+    0.7
+   ],
+   "paint": "icicle",
+   "glow": true,
+   "mirror": false
+  },
+  {
+   "name": "rib_upper0",
+   "bone": "BodyUpper",
+   "pivot": [
+    3.05,
+    -1.4,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    -8
+   ],
+   "box": [
+    0,
+    0,
+    -0.35,
+    0.5,
+    5.6,
+    0.7
+   ],
+   "paint": "bone",
+   "mirror": true
+  },
+  {
+   "name": "rib_upper1",
+   "bone": "BodyUpper",
+   "pivot": [
+    3.05,
+    -1.4,
+    3
+   ],
+   "rotation": [
+    0,
+    0,
+    -8
+   ],
+   "box": [
+    0,
+    0,
+    -0.35,
+    0.5,
+    5.6,
+    0.7
+   ],
+   "paint": "bone",
+   "mirror": true
+  },
+  {
+   "name": "rib_upper2",
+   "bone": "BodyUpper",
+   "pivot": [
+    3.05,
+    -1.4,
+    4.5
+   ],
+   "rotation": [
+    0,
+    0,
+    -8
+   ],
+   "box": [
+    0,
+    0,
+    -0.35,
+    0.5,
+    5.6,
+    0.7
+   ],
+   "paint": "bone",
+   "mirror": true
+  },
+  {
+   "name": "rib_upper3",
+   "bone": "BodyUpper",
+   "pivot": [
+    3.05,
+    -1.4,
+    6
+   ],
+   "rotation": [
+    0,
+    0,
+    -8
+   ],
+   "box": [
+    0,
+    0,
+    -0.35,
+    0.5,
+    5.6,
+    0.7
+   ],
+   "paint": "bone",
+   "mirror": true
+  },
+  {
+   "name": "rib_lower0",
+   "bone": "BodyLower",
+   "pivot": [
+    3.55,
+    -1.2,
+    1.5
+   ],
+   "rotation": [
+    0,
+    0,
+    -8
+   ],
+   "box": [
+    0,
+    0,
+    -0.35,
+    0.5,
+    5,
+    0.7
+   ],
+   "paint": "bone",
+   "mirror": true
+  },
+  {
+   "name": "rib_lower1",
+   "bone": "BodyLower",
+   "pivot": [
+    3.55,
+    -1.2,
+    3.5
+   ],
+   "rotation": [
+    0,
+    0,
+    -8
+   ],
+   "box": [
+    0,
+    0,
+    -0.35,
+    0.5,
+    5,
+    0.7
+   ],
+   "paint": "bone",
+   "mirror": true
+  },
+  {
+   "name": "rib_lower2",
+   "bone": "BodyLower",
+   "pivot": [
+    3.55,
+    -1.2,
+    5.5
+   ],
+   "rotation": [
+    0,
+    0,
+    -8
+   ],
+   "box": [
+    0,
+    0,
+    -0.35,
+    0.5,
+    5,
+    0.7
+   ],
+   "paint": "bone",
+   "mirror": true
+  },
+  {
+   "name": "spine_shard0",
+   "bone": "BodyUpper",
+   "pivot": [
+    0,
+    -1.8,
+    2
+   ],
+   "rotation": [
+    25,
+    0,
+    0
+   ],
+   "box": [
+    -0.5,
+    -3,
+    -0.5,
+    1,
+    3,
+    1
+   ],
+   "paint": "icicle",
+   "glow": true
+  },
+  {
+   "name": "spine_shard1",
+   "bone": "BodyUpper",
+   "pivot": [
+    0,
+    -1.8,
+    5.5
+   ],
+   "rotation": [
+    25,
+    0,
+    0
+   ],
+   "box": [
+    -0.5,
+    -2.6,
+    -0.5,
+    1,
+    2.6,
+    1
+   ],
+   "paint": "icicle",
+   "glow": true
+  },
+  {
+   "name": "spine_shard2",
+   "bone": "BodyLower",
+   "pivot": [
+    0,
+    -1.5,
+    3
+   ],
+   "rotation": [
+    25,
+    0,
+    0
+   ],
+   "box": [
+    -0.5,
+    -2.2,
+    -0.5,
+    1,
+    2.2,
+    1
+   ],
+   "paint": "icicle",
+   "glow": true
+  },
+  {
+   "name": "spine_shard3",
+   "bone": "Tail1",
+   "pivot": [
+    0,
+    -2,
+    3.5
+   ],
+   "rotation": [
+    25,
+    0,
+    0
+   ],
+   "box": [
+    -0.5,
+    -1.7999999999999998,
+    -0.5,
+    1,
+    1.7999999999999998,
+    1
+   ],
+   "paint": "icicle",
+   "glow": true
+  }
+ ]
+}

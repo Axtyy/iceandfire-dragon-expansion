@@ -33,7 +33,8 @@
    ],
    "inflate": 0,
    "glow": false,
-   "sway": null
+   "sway": null,
+   "spin": null
   },
   {
    "name": "crest_neck2",
@@ -62,7 +63,8 @@
    ],
    "inflate": 0,
    "glow": false,
-   "sway": null
+   "sway": null,
+   "spin": null
   },
   {
    "name": "crest_neck3",
@@ -91,7 +93,8 @@
    ],
    "inflate": 0,
    "glow": false,
-   "sway": null
+   "sway": null,
+   "spin": null
   },
   {
    "name": "crest_body1",
@@ -120,7 +123,8 @@
    ],
    "inflate": 0,
    "glow": false,
-   "sway": null
+   "sway": null,
+   "spin": null
   },
   {
    "name": "crest_body2",
@@ -149,7 +153,8 @@
    ],
    "inflate": 0,
    "glow": false,
-   "sway": null
+   "sway": null,
+   "spin": null
   },
   {
    "name": "crest_tail1",
@@ -178,7 +183,8 @@
    ],
    "inflate": 0,
    "glow": false,
-   "sway": null
+   "sway": null,
+   "spin": null
   },
   {
    "name": "crest_tail2",
@@ -207,7 +213,8 @@
    ],
    "inflate": 0,
    "glow": false,
-   "sway": null
+   "sway": null,
+   "spin": null
   },
   {
    "name": "crest_tail3",
@@ -236,7 +243,8 @@
    ],
    "inflate": 0,
    "glow": false,
-   "sway": null
+   "sway": null,
+   "spin": null
   },
   {
    "name": "ear_fin_r",
@@ -269,7 +277,8 @@
     1,
     7,
     0.09
-   ]
+   ],
+   "spin": null
   },
   {
    "name": "ear_fin_l",
@@ -302,7 +311,8 @@
     1,
     -7,
     0.09
-   ]
+   ],
+   "spin": null
   },
   {
    "name": "gill_frill_r",
@@ -335,7 +345,8 @@
     1,
     5,
     0.11
-   ]
+   ],
+   "spin": null
   },
   {
    "name": "gill_frill_l",
@@ -368,7 +379,8 @@
     1,
     -5,
     0.11
-   ]
+   ],
+   "spin": null
   }
  ]
 }

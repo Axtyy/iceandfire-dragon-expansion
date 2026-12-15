@@ -1,0 +1,220 @@
+{
+ "family": "lightning",
+ "comment": "Eclipse: crescent-moon horns, a moon gem on the brow and a shadowy star-flecked mane down the neck and tail.",
+ "parts": [
+  {
+   "name": "crescent",
+   "bone": "Head",
+   "pivot": [
+    1.5,
+    -2.2,
+    -1.5
+   ],
+   "w": 1.1,
+   "taper": 0.8,
+   "paint": "moon",
+   "glow": true,
+   "mirror": true,
+   "segments": [
+    {
+     "len": 2.2,
+     "rot": [
+      -10,
+      0,
+      40
+     ]
+    },
+    {
+     "len": 2.2,
+     "rot": [
+      -30,
+      0,
+      10
+     ]
+    },
+    {
+     "len": 2.2,
+     "rot": [
+      -55,
+      0,
+      -25
+     ]
+    },
+    {
+     "len": 1.8,
+     "rot": [
+      -75,
+      0,
+      -55
+     ]
+    }
+   ]
+  },
+  {
+   "name": "moon_gem",
+   "bone": "HeadFront",
+   "pivot": [
+    0,
+    -1.5,
+    -1.5
+   ],
+   "box": [
+    -0.7,
+    -0.5,
+    -0.7,
+    1.4,
+    0.5,
+    1.4
+   ],
+   "paint": "moon",
+   "glow": true
+  },
+  {
+   "name": "mane1",
+   "bone": "Neck1",
+   "pivot": [
+    0,
+    -2,
+    -2.5
+   ],
+   "rotation": [
+    -50,
+    0,
+    0
+   ],
+   "box": [
+    0,
+    -4.5,
+    -1.5,
+    0,
+    4.5,
+    3
+   ],
+   "paint": "wisp",
+   "glow": true,
+   "sway": [
+    0,
+    5,
+    0.05
+   ]
+  },
+  {
+   "name": "mane2",
+   "bone": "Neck2",
+   "pivot": [
+    0,
+    -2.7,
+    -2.5
+   ],
+   "rotation": [
+    -50,
+    0,
+    0
+   ],
+   "box": [
+    0,
+    -5,
+    -1.6,
+    0,
+    5,
+    3.2
+   ],
+   "paint": "wisp",
+   "glow": true,
+   "sway": [
+    0,
+    5,
+    0.06
+   ]
+  },
+  {
+   "name": "mane2_side",
+   "bone": "Neck2",
+   "pivot": [
+    0.8,
+    -2.5,
+    -2.5
+   ],
+   "rotation": [
+    -45,
+    0,
+    30
+   ],
+   "box": [
+    0,
+    -4,
+    -1.4,
+    0,
+    4,
+    2.8
+   ],
+   "paint": "wisp",
+   "glow": true,
+   "mirror": true,
+   "sway": [
+    0,
+    5,
+    0.07
+   ]
+  },
+  {
+   "name": "mane3",
+   "bone": "Neck3",
+   "pivot": [
+    0,
+    -1.6,
+    -3.5
+   ],
+   "rotation": [
+    -50,
+    0,
+    0
+   ],
+   "box": [
+    0,
+    -4,
+    -1.4,
+    0,
+    4,
+    2.8
+   ],
+   "paint": "wisp",
+   "glow": true,
+   "sway": [
+    0,
+    5,
+    0.06
+   ]
+  },
+  {
+   "name": "tail_wisp",
+   "bone": "Club",
+   "pivot": [
+    0,
+    -0.4,
+    5
+   ],
+   "rotation": [
+    -30,
+    0,
+    0
+   ],
+   "box": [
+    0,
+    -4,
+    -1.5,
+    0,
+    4,
+    3
+   ],
+   "paint": "wisp",
+   "glow": true,
+   "mirror": false,
+   "sway": [
+    2,
+    8,
+    0.05
+   ]
+  }
+ ]
+}

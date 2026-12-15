@@ -1,0 +1,208 @@
+{
+ "family": "fire",
+ "comment": "Twinfang: alternating flame spikes and ice crystals down the spine, and a fire blade and an ice blade on the tail.",
+ "parts": [
+  {
+   "name": "spine0",
+   "bone": "BodyUpper",
+   "pivot": [
+    -0.7,
+    -1.8,
+    1.5
+   ],
+   "rotation": [
+    24,
+    0,
+    -10
+   ],
+   "box": [
+    -0.6,
+    -3,
+    -0.6,
+    1.2,
+    3,
+    1.2
+   ],
+   "paint": "flame",
+   "glow": true
+  },
+  {
+   "name": "spine1",
+   "bone": "BodyUpper",
+   "pivot": [
+    0.7,
+    -1.8,
+    4.5
+   ],
+   "rotation": [
+    24,
+    0,
+    10
+   ],
+   "box": [
+    -0.6,
+    -2.75,
+    -0.6,
+    1.2,
+    2.75,
+    1.2
+   ],
+   "paint": "frostcrystal",
+   "glow": true
+  },
+  {
+   "name": "spine2",
+   "bone": "BodyLower",
+   "pivot": [
+    -0.7,
+    -1.5,
+    2
+   ],
+   "rotation": [
+    24,
+    0,
+    -10
+   ],
+   "box": [
+    -0.6,
+    -2.5,
+    -0.6,
+    1.2,
+    2.5,
+    1.2
+   ],
+   "paint": "flame",
+   "glow": true
+  },
+  {
+   "name": "spine3",
+   "bone": "BodyLower",
+   "pivot": [
+    0.7,
+    -1.5,
+    5
+   ],
+   "rotation": [
+    24,
+    0,
+    10
+   ],
+   "box": [
+    -0.6,
+    -2.25,
+    -0.6,
+    1.2,
+    2.25,
+    1.2
+   ],
+   "paint": "frostcrystal",
+   "glow": true
+  },
+  {
+   "name": "spine4",
+   "bone": "Tail1",
+   "pivot": [
+    -0.7,
+    -2,
+    3.5
+   ],
+   "rotation": [
+    24,
+    0,
+    -10
+   ],
+   "box": [
+    -0.6,
+    -2,
+    -0.6,
+    1.2,
+    2,
+    1.2
+   ],
+   "paint": "flame",
+   "glow": true
+  },
+  {
+   "name": "spine5",
+   "bone": "Tail2",
+   "pivot": [
+    0.7,
+    -1.6,
+    4.5
+   ],
+   "rotation": [
+    24,
+    0,
+    10
+   ],
+   "box": [
+    -0.6,
+    -1.75,
+    -0.6,
+    1.2,
+    1.75,
+    1.2
+   ],
+   "paint": "frostcrystal",
+   "glow": true
+  },
+  {
+   "name": "blade_fire",
+   "bone": "Club",
+   "pivot": [
+    -0.8,
+    0.2,
+    5.5
+   ],
+   "rotation": [
+    0,
+    -22,
+    0
+   ],
+   "box": [
+    -4,
+    0,
+    0,
+    4,
+    0,
+    7
+   ],
+   "paint": "flame",
+   "glow": true,
+   "sway": [
+    1,
+    5,
+    0.06
+   ]
+  },
+  {
+   "name": "blade_frost",
+   "bone": "Club",
+   "pivot": [
+    0.8,
+    0.2,
+    5.5
+   ],
+   "rotation": [
+    0,
+    22,
+    0
+   ],
+   "box": [
+    0,
+    0,
+    0,
+    4,
+    0,
+    7
+   ],
+   "paint": "frostcrystal",
+   "glow": true,
+   "sway": [
+    1,
+    -5,
+    0.06
+   ]
+  }
+ ]
+}
