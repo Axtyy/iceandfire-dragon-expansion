@@ -157,7 +157,9 @@ public final class DevAutoShot {
             Minecraft.getInstance().execute(() -> Minecraft.getInstance().options.cloudStatus().set(net.minecraft.client.CloudStatus.OFF));
             player(s).teleportTo(level, 0, STUDIO.getY() + 10, 30, 180.0F, 15.0F);
         }), 160));
+        java.util.Set<String> only = MODE.startsWith("showcase:") ? java.util.Set.of(MODE.substring(9).split(",")) : null;
         for (DragonElement e : DragonElement.values()) {
+            if (only != null && !only.contains(e.id())) continue;
             int age = 80;
             SHOTS.add(new Shot("dragon_" + e.id(), () -> onServer(s -> {
                 ServerLevel level = s.overworld();
@@ -168,6 +170,28 @@ public final class DevAutoShot {
                 IafExpansion.LOGGER.info("[autoshot] {} render scale {}", e.id(), k);
                 frame(player(s), level, dragon, 3 + k * (e == DragonElement.BLACK_FROST ? 2.7 : 2.3), -40, k * 1.0, k * 0.35);
             }), 70));
+            if (only != null) {
+                for (int view = 0; view < 2; view++) {
+                    final int v = view;
+                    SHOTS.add(new Shot("head_" + e.id() + "_" + v, () -> onServer(s -> {
+                        ServerLevel level = s.overworld();
+                        clearStage();
+                        var dragon = pose(level, e, 0.5, 0.5, 180.0F, age);
+                        double k = scale(dragon);
+                        // The head sits about one scale-unit in front of the body's middle (yaw 180 faces -Z).
+                        double hx = dragon.getX(), hy = dragon.getY() + k * 0.5, hz = dragon.getZ() - k * 1.3;
+                        double ang = Math.toRadians(v == 0 ? -40 : 60), dist = 1.5 + k * 0.95;
+                        double cx = hx + Math.sin(ang) * dist, cz = hz - Math.cos(ang) * dist, cy = hy + k * 0.35;
+                        float yaw = (float) Math.toDegrees(Math.atan2(-(hx - cx), hz - cz));
+                        float pitch = (float) Math.toDegrees(-Math.atan2(hy - cy, Math.hypot(hx - cx, hz - cz)));
+                        player(s).teleportTo(level, cx, cy, cz, yaw, pitch);
+                    }), 60));
+                }
+            }
+        }
+        if (only != null) {
+            SHOTS.add(new Shot("end", () -> onServer(s -> clearStage()), 5));
+            return;
         }
         // Twinfang's two heads, from the front.
         SHOTS.add(new Shot("twinfang_heads", () -> onServer(s -> {
@@ -359,7 +383,7 @@ public final class DevAutoShot {
             planTwinfang();
             return;
         }
-        if (MODE.equals("showcase")) {
+        if (MODE.startsWith("showcase")) {
             planShowcase();
             return;
         }

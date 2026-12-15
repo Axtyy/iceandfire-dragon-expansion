@@ -37,6 +37,7 @@ public class ElementDragonRenderer extends RenderDragonBase {
         if (element == DragonElement.TWINFANG) {
             this.addLayer(new TwinHeadsLayer(this));
         }
+        this.addLayer(new DragonPartsLayer(this, element));
     }
 
     public static String familyFolder(DragonElement element) {

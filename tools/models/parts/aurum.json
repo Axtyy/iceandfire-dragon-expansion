@@ -1,0 +1,16 @@
+{
+  "family": "fire",
+  "comment": "Aurum: a gold crown of five spikes on a band, great swept-back gold horns, a ruby on the brow and gold plates down the spine.",
+  "parts": [
+    {"name": "crown_band", "bone": "Head", "pivot": [0, -2.2, -1.2], "box": [-2.2, -0.8, -1.5, 4.4, 0.8, 3], "paint": "gold"},
+    {"name": "crown_mid", "bone": "Head", "pivot": [0, -2.9, -1.4], "rotation": [-22, 0, 0], "box": [-0.55, -5, -0.55, 1.1, 5, 1.1], "paint": "gold"},
+    {"name": "crown_inner", "bone": "Head", "pivot": [1.2, -2.9, -1.7], "rotation": [-18, 0, 16], "box": [-0.45, -4, -0.45, 0.9, 4, 0.9], "paint": "gold", "mirror": true},
+    {"name": "crown_outer", "bone": "Head", "pivot": [2, -2.7, -0.6], "rotation": [-14, 0, 36], "box": [-0.4, -3, -0.4, 0.8, 3, 0.8], "paint": "gold", "mirror": true},
+    {"name": "great_horn", "bone": "Head", "pivot": [1.6, -1.4, -0.2], "rotation": [-58, 0, 22], "box": [-0.65, -7.5, -0.65, 1.3, 7.5, 1.3], "paint": "gold", "mirror": true},
+    {"name": "brow_gem", "bone": "HeadFront", "pivot": [0, -1.5, -1.2], "box": [-0.7, -0.6, -0.8, 1.4, 0.6, 1.4], "paint": "gem", "glow": true},
+    {"name": "plate_neck2", "bone": "Neck2", "pivot": [0, -2.7, -1.5], "rotation": [28, 0, 0], "box": [-0.4, -2.4, -1.1, 0.8, 2.4, 2.2], "paint": "gold"},
+    {"name": "plate_body1", "bone": "BodyUpper", "pivot": [0, -1.8, 2], "rotation": [28, 0, 0], "box": [-0.45, -3, -1.3, 0.9, 3, 2.6], "paint": "gold"},
+    {"name": "plate_body2", "bone": "BodyLower", "pivot": [0, -1.5, 2.5], "rotation": [28, 0, 0], "box": [-0.45, -3.2, -1.3, 0.9, 3.2, 2.6], "paint": "gold"},
+    {"name": "plate_tail1", "bone": "Tail1", "pivot": [0, -2, 3.5], "rotation": [28, 0, 0], "box": [-0.4, -2.5, -1.1, 0.8, 2.5, 2.2], "paint": "gold"}
+  ]
+}
