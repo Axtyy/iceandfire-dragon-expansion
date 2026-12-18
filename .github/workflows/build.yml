@@ -1,0 +1,88 @@
+# Builds the mod and runs its in-game tests on every push and pull request.
+# Pushing a version tag (v1.7.0, matching mod_version in gradle.properties) also publishes a GitHub release with the jar.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check that the tag matches mod_version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          version="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')"
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match mod_version=$version in gradle.properties"
+            exit 1
+          fi
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+
+      - name: Download the mods it builds against
+        run: node tools/fetch-libs.js
+
+      # gradle.properties points org.gradle.java.home at a Windows path; the -D option overrides it.
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" build --console=plain
+
+      # Uploaded before the tests, so a failing test still leaves a jar to look at.
+      - name: Upload the jar
+        uses: actions/upload-artifact@v7
+        with:
+          name: iafexpansion
+          path: build/libs/*.jar
+          if-no-files-found: error
+
+      - name: Run the in-game tests
+        run: ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" runGameTestServer --console=plain
+
+      - name: Upload the test logs
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-logs
+          path: |
+            run/logs/
+            run/crash-reports/
+          if-no-files-found: ignore
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: iafexpansion
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh release create "$GITHUB_REF_NAME" dist/*.jar --verify-tag --generate-notes --title "Dragon Expansion ${GITHUB_REF_NAME#v}"
