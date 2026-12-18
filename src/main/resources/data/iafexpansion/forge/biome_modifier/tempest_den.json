@@ -1,0 +1,12 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:jagged_peaks",
+    "minecraft:frozen_peaks",
+    "minecraft:stony_peaks",
+    "minecraft:windswept_hills",
+    "iafexpansion:storm_reach"
+  ],
+  "features": "iafexpansion:tempest_den",
+  "step": "underground_structures"
+}

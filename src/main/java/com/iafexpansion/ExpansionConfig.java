@@ -10,6 +10,7 @@ public final class ExpansionConfig {
     public static final ForgeConfigSpec SPEC;
 
     public static final Map<DragonElement, ForgeConfigSpec.IntValue> ROOST_CHANCE = new EnumMap<>(DragonElement.class);
+    public static final Map<DragonElement, ForgeConfigSpec.IntValue> DEN_CHANCE = new EnumMap<>(DragonElement.class);
     public static final ForgeConfigSpec.DoubleValue BREATH_DAMAGE;
     public static final ForgeConfigSpec.BooleanValue BREATH_GRIEFING;
     public static final ForgeConfigSpec.IntValue EGG_HATCH_TIME;
@@ -27,6 +28,15 @@ public final class ExpansionConfig {
         for (int i = 0; i < spawning.length; i++) {
             ROOST_CHANCE.put(spawning[i], b.defineInRange(spawning[i].id() + "RoostChance", defaults[i], 0, 100000));
         }
+        b.comment("Dens: sealed caves deep underground, each holding a sleeping adult (stage 4 or 5) dragon and its hoard.",
+            "Harvesting the body of an adult female drops an egg. 1 in N chance per chunk; 0 disables.").push("dens");
+        int[] denDefaults = {200, 240, 200, 130, 90, 160, 200, 900, 60, 300};
+        DragonElement[] denning = {DragonElement.BLOSSOM, DragonElement.TIDE, DragonElement.DUNE, DragonElement.CINDER,
+            DragonElement.ECHO, DragonElement.TEMPEST, DragonElement.ECLIPSE, DragonElement.MATRIX, DragonElement.STARFALL, DragonElement.TWINFANG};
+        for (int i = 0; i < denning.length; i++) {
+            DEN_CHANCE.put(denning[i], b.defineInRange(denning[i].id() + "DenChance", denDefaults[i], 0, 100000));
+        }
+        b.pop();
         b.pop();
         b.push("dragons");
         BREATH_DAMAGE = b.comment("Breath damage per dragon stage (Ice and Fire's fire dragons use 2.0).").defineInRange("breathDamage", 2.0, 0.0, 100.0);

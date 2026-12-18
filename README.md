@@ -21,6 +21,25 @@ A Forge 1.20.1 addon for [Ice and Fire](https://www.curseforge.com/minecraft/mc-
 
 Roosts only generate in newly explored chunks, at least 800 blocks from world spawn. Eggs come from harvesting the body of an adult female (empty hand) or from breeding two tamed dragons of the same element.
 
+### Dens (1.7)
+
+Roosts hold young, stage 3 dragons, which never drop eggs. The adults live in **dens**: the expansion's version of Ice and Fire's dragon caves. Every dragon that lays eggs (all but Aurum and Black Frost) has one. A den is a sealed cavern deep under its dragon's roost biomes. Its walls are the element's stone with ore veins, stalactites hang from the ceiling, and the floor holds treasure piles and one of Ice and Fire's dragon cave chests. A **stage 4 or 5 dragon** sleeps in the middle. Kill a female and harvest her body to get an egg.
+
+| Dragon | Den |
+|---|---|
+| **Blossom** | Mossy caverns lit by spore blossoms, emerald ore |
+| **Tide** | Prismarine under the shore, sea lanterns, sapphire and lapis, silver |
+| **Dune** | Sandstone and terracotta, gold and emerald ore |
+| **Cinder** | Basalt and blackstone sealed in the Nether's netherrack (y 28 to 80), nether gold, quartz, ancient debris |
+| **Echo** | Dark deepslate and sculk in the Deep Dark (y -44 to -22), diamond and budding amethyst |
+| **Tempest** | Calcite and packed ice inside peaks and Storm Reach islands, copper and budding amethyst |
+| **Eclipse** | Pitch-dark deepslate and tuff with crying obsidian |
+| **Matrix** | Black and green concrete, froglights, redstone ore (rare) |
+| **Starfall** | Amethyst and calcite inside Starfall Meadow islands, glowstone |
+| **Twinfang** | Split: basalt, magma and gold on the west, ice, snow and silver on the east |
+
+Dens follow the same 800-block rule as roosts. Their rarity is set per dragon with `<dragon>DenChance` in the `worldgen.dens` section of the config.
+
 Every dragon also wears its own signature parts on top of Ice and Fire's body, which follow its animations: Blossom's petal collar, Tide's fin crest, Dune's desert sail, Cinder's volcanic horns and magma vents, Echo's glowing sculk tendrils, Tempest's storm plume, Eclipse's crescent horns, Aurum's gold crown, Matrix's orbiting glitch cubes, Starfall's comet-crystal horns, Black Frost's icicles and ribs, and Twinfang's flame and ice spines (see docs/showcase/parts).
 
 Every dragon has its own patterned skin (petal rosettes, wave bands, desert diamondback stripes, glowing lava cracks and sculk rings, lightning streaks, starfields, gold scales) with markings that glow in the dark. Black Frost is a true undead dragon: exposed ribs and spine, a bare skull, torn wings and glowing frost cracks.
@@ -62,7 +81,7 @@ Install on the server **and** every client. Settings (spawn rates, breath damage
 
 ## Building
 
-The third-party mod jars are not included in this repository. Put these files in `libs/` (exact names):
+The third-party mod jars are not included in this repository. `node tools/fetch-libs.js` (Node.js 18+) downloads them from Modrinth and verifies them, or put these files in `libs/` yourself (exact names):
 
 - `iceandfire-2.1.13-1.20.1-beta-5.jar`
 - `citadel-2.6.3-1.20.1.jar`
@@ -79,6 +98,12 @@ Then, with Java 17:
 ```
 
 `tools/dimgen.js` (Node.js) regenerates the Dread Lands and Aerie data from vanilla's worldgen files, `tools/datagen.js` regenerates the JSON resources and `tools/TexGen.java` regenerates the textures from Ice and Fire's (patterns are painted per body part using the model UV maps in `tools/dragon_uv/`, made by `tools/uvdump.js`) (`java tools/TexGen.java <iceandfire assets dir> src/main/resources/assets/iafexpansion`).
+
+### Automatic builds
+
+GitHub Actions (`.github/workflows/build.yml`) builds every push to `main` and every pull request and runs the in-game tests. The jar is attached to the run, under **Artifacts** on the repository's Actions tab.
+
+To publish a release, set `mod_version` in `gradle.properties`, then push a tag with the same version (`v1.7.0` for `mod_version=1.7.0`). If the build and tests pass, a GitHub release is created with the jar.
 
 ## License
 

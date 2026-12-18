@@ -829,6 +829,108 @@ public class ExpansionGameTests {
         helper.succeed();
     }
 
+    /**
+     * Every egg-laying element has a den: a sealed cave with a sleeping adult (stage 4 or 5) dragon on its floor,
+     * treasure in the element's metal and one of Ice and Fire's dragon cave chests.
+     */
+    @GameTest(template = "empty", timeoutTicks = 400)
+    public static void densHoldAdultDragons(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        BlockPos center = helper.absolutePos(new BlockPos(8, 18, 8));
+        AABB area = new AABB(center).inflate(24, 16, 24);
+        StringBuilder report = new StringBuilder();
+        for (DragonElement e : DragonElement.values()) {
+            if (!e.hatchable) {
+                continue;
+            }
+            boolean male = e.ordinal() % 2 == 0;
+            com.iafexpansion.world.ElementDenFeature den = (com.iafexpansion.world.ElementDenFeature) ModFeatures.DENS.get(e).get();
+            EntityDragonBase dragon = den.generate(level, center, level.getRandom(), male);
+            helper.assertTrue(dragon != null && !dragon.isRemoved(), "no dragon in the " + e.id() + " den");
+            helper.assertTrue(dragon instanceof IElementDragon ie && ie.getElement() == e, "wrong dragon in the " + e.id() + " den");
+            helper.assertTrue(dragon.getDragonStage() >= 4 && dragon.getDragonStage() <= 5,
+                e.id() + " den dragon is stage " + dragon.getDragonStage() + " (age " + dragon.getAgeInDays() + "), expected an adult");
+            helper.assertTrue(dragon.isMale() == male, e.id() + " den dragon has the wrong gender");
+            helper.assertTrue(!dragon.isTame() && dragon.isAgingDisabled() && dragon.hasHomePosition, e.id() + " den dragon is not a wild resident");
+            BlockState under = level.getBlockState(dragon.blockPosition().below());
+            helper.assertTrue(under.isSolidRender(level, dragon.blockPosition().below()), e.id() + " den dragon is not on the floor (" + under + ")");
+
+            int piles = 0, gold = 0, silver = 0, openAbove = 0;
+            String chestTable = null;
+            for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(area.minX, area.minY, area.minZ), BlockPos.containing(area.maxX, area.maxY, area.maxZ))) {
+                BlockState s = level.getBlockState(p);
+                if (s.getBlock() instanceof com.github.alexthe666.iceandfire.block.BlockGoldPile) {
+                    piles++;
+                    if (s.is(com.github.alexthe666.iceandfire.block.IafBlockRegistry.GOLD_PILE.get()) && p.getX() < center.getX()) gold++;
+                    if (s.is(com.github.alexthe666.iceandfire.block.IafBlockRegistry.SILVER_PILE.get()) && p.getX() >= center.getX()) silver++;
+                }
+                if (s.is(Blocks.CHEST) && chestTable == null) {
+                    chestTable = level.getBlockEntity(p).saveWithoutMetadata().getString("LootTable");
+                }
+            }
+            // The cave is sealed: straight up from the dragon, the hollow ends at a wall.
+            BlockPos up = dragon.blockPosition();
+            while (level.getBlockState(up).isAir() && openAbove < 40) {
+                up = up.above();
+                openAbove++;
+            }
+            report.append(e.id()).append(": stage ").append(dragon.getDragonStage()).append(", piles ").append(piles)
+                .append(", height ").append(openAbove).append("; ");
+            helper.assertTrue(piles > 0, "no treasure in the " + e.id() + " den");
+            String expected = com.iafexpansion.world.ElementDenFeature.caveLoot(e, male).toString();
+            helper.assertTrue(expected.equals(chestTable), e.id() + " den chest has loot table " + chestTable + ", expected " + expected);
+            helper.assertTrue(openAbove >= 3 && openAbove < 40,e.id() + " den has " + openAbove + " blocks of headroom");
+            if (e == DragonElement.TWINFANG) {
+                helper.assertTrue(gold > 0 && silver > 0, "the Twinfang den is not split into gold and silver halves (" + gold + "/" + silver + ")");
+            }
+
+            // Clear it for the next element.
+            dragon.discard();
+            for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(area.minX, area.minY, area.minZ), BlockPos.containing(area.maxX, area.maxY, area.maxZ))) {
+                if (!level.getBlockState(p).isAir()) {
+                    if (level.getBlockEntity(p) instanceof net.minecraft.world.Container c) c.clearContent();
+                    level.setBlock(p, Blocks.AIR.defaultBlockState(), 2 | 16);
+                }
+            }
+        }
+        IafExpansion.LOGGER.info("[gametest] dens: {}", report);
+        level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, area).forEach(net.minecraft.world.entity.Entity::discard);
+        helper.succeed();
+    }
+
+    /** Harvesting an adult (stage 4+) female's body drops one of her element's eggs; a stage 3 roost dragon's does not. */
+    @GameTest(template = "empty", timeoutTicks = 60)
+    public static void adultFemaleDropsEgg(GameTestHelper helper) {
+        ServerLevel level = helper.getLevel();
+        Player player = helper.makeMockPlayer();
+        for (DragonElement e : new DragonElement[]{DragonElement.BLOSSOM, DragonElement.TIDE, DragonElement.ECHO}) {
+            java.util.Set<net.minecraft.world.item.Item> eggs = new java.util.HashSet<>();
+            ModItems.EGGS.get(e).forEach(r -> eggs.add(r.get()));
+            for (int age : new int[]{com.iafexpansion.world.ElementDenFeature.MIN_AGE + 5, 55}) {
+                EntityDragonBase dragon = ModEntities.dragon(e).create(level);
+                BlockPos at = helper.absolutePos(new BlockPos(8, 2, 8));
+                dragon.moveTo(at.getX() + 0.5, at.getY(), at.getZ() + 0.5, 0, 0);
+                dragon.setGender(false);
+                dragon.growDragon(age);
+                level.addFreshEntity(dragon);
+                dragon.setModelDead(true);
+                for (int i = 0; i < 40 && !dragon.isRemoved(); i++) {
+                    dragon.interactAt(player, Vec3.ZERO, net.minecraft.world.InteractionHand.MAIN_HAND);
+                }
+                var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(at).inflate(16));
+                boolean egg = drops.stream().anyMatch(d -> eggs.contains(d.getItem().getItem()));
+                if (age >= com.iafexpansion.world.ElementDenFeature.MIN_AGE) {
+                    helper.assertTrue(egg, "an adult female " + e.id() + " (stage " + dragon.getDragonStage() + ") dropped no egg when harvested");
+                } else {
+                    helper.assertFalse(egg, "a stage " + dragon.getDragonStage() + " " + e.id() + " dropped an egg");
+                }
+                drops.forEach(net.minecraft.world.entity.Entity::discard);
+                dragon.discard();
+            }
+        }
+        helper.succeed();
+    }
+
     /** /dragons tracks tamed Ice and Fire and expansion dragons, with coordinates, and forgets removed ones. */
     @GameTest(template = "empty", timeoutTicks = 60)
     public static void dragonListTracksTamedDragons(GameTestHelper helper) {
@@ -931,6 +1033,17 @@ public class ExpansionGameTests {
             helper.assertTrue(feature != null, "missing placed feature " + id);
             helper.assertTrue(feature.feature().value().feature() == ModFeatures.ROOSTS.get(e).get(), "placed feature " + id + " points at the wrong feature");
             helper.assertTrue(modifiers.containsKey(id), "missing biome modifier " + id);
+            if (e.hatchable) {
+                ResourceLocation den = new ResourceLocation(IafExpansion.MODID, e.id() + "_den");
+                var denFeature = placed.get(den);
+                helper.assertTrue(denFeature != null, "missing placed feature " + den);
+                helper.assertTrue(denFeature.feature().value().feature() == ModFeatures.DENS.get(e).get(), "placed feature " + den + " points at the wrong feature");
+                helper.assertTrue(modifiers.containsKey(den), "missing biome modifier " + den);
+                for (boolean male : new boolean[]{true, false}) {
+                    ResourceLocation chest = com.iafexpansion.world.ElementDenFeature.caveLoot(e, male);
+                    helper.assertTrue(server.getLootData().getLootTable(chest) != LootTable.EMPTY, "missing den chest loot table " + chest);
+                }
+            }
         }
         long recipes = server.getRecipeManager().getRecipes().stream().filter(r -> r.getId().getNamespace().equals(IafExpansion.MODID)).count();
         helper.assertTrue(recipes >= 100, "only " + recipes + " recipes loaded");

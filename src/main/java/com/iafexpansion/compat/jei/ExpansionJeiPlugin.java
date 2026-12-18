@@ -72,14 +72,19 @@ public class ExpansionJeiPlugin implements IModPlugin {
             String id = e.id();
             Component find = Component.translatable("jei.iafexpansion.find." + id);
             Component dragonName = Component.translatable("entity.iafexpansion." + e.entityId());
-            // Spawn egg: where the dragon lives.
-            info(registration, ModItems.SPAWN_EGGS.get(e), find);
+            // Spawn egg: where the dragon lives (young ones at roosts, adults in dens).
+            Component den = Component.translatable("jei.iafexpansion.den." + id);
+            if (e.hatchable) {
+                info(registration, ModItems.SPAWN_EGGS.get(e), find, den);
+            } else {
+                info(registration, ModItems.SPAWN_EGGS.get(e), find);
+            }
             if (e == DragonElement.BLACK_FROST) {
                 continue;
             }
-            // Eggs: how to hatch, and where the parents live.
+            // Eggs: how to hatch, and where the egg-laying adults live.
             for (RegistryObject<?> egg : ModItems.EGGS.get(e)) {
-                info(registration, egg, Component.translatable("jei.iafexpansion.hatch." + id), Component.translatable("jei.iafexpansion.egg_source", dragonName), find);
+                info(registration, egg, Component.translatable("jei.iafexpansion.hatch." + id), Component.translatable("jei.iafexpansion.egg_source", dragonName), den);
             }
             // Scales, flesh, blood, heart: dropped by the dragon.
             for (RegistryObject<?> scale : ModItems.SCALES.get(e)) {

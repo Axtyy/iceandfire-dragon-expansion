@@ -1,0 +1,10 @@
+{
+  "type": "forge:add_features",
+  "biomes": [
+    "minecraft:cherry_grove",
+    "minecraft:flower_forest",
+    "minecraft:meadow"
+  ],
+  "features": "iafexpansion:blossom_den",
+  "step": "underground_structures"
+}

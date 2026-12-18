@@ -250,6 +250,25 @@ for (const e of ELEMENTS) {
   write(path.join(DATA, MOD, 'worldgen', 'placed_feature', `${e.id}_roost.json`), { feature: `${MOD}:${e.id}_roost`, placement });
   write(path.join(DATA, MOD, 'forge', 'biome_modifier', `${e.id}_roost.json`), { type: 'forge:add_features', biomes: e.biomes,
     features: `${MOD}:${e.id}_roost`, step: underground ? 'underground_structures' : 'surface_structures' });
+
+  // dens: sealed caves holding an adult (stage 4-5) dragon, whose harvested female body drops an egg (ElementDenFeature)
+  if (e.hatch) {
+    write(path.join(DATA, MOD, 'worldgen', 'configured_feature', `${e.id}_den.json`), { type: `${MOD}:${e.id}_den`, config: {} });
+    const denPlacement = [];
+    if (e.id === 'echo' || nether) {
+      // the den's own center height: inside the Deep Dark, or inside the Nether's netherrack
+      const [min, max] = e.id === 'echo' ? [-44, -22] : [28, 80];
+      denPlacement.push({ type: 'minecraft:in_square' });
+      denPlacement.push({ type: 'minecraft:height_range', height: { type: 'minecraft:uniform', min_inclusive: { absolute: min }, max_inclusive: { absolute: max } } });
+    } else {
+      // checked against the surface biome; the den itself digs in well below the ground
+      denPlacement.push({ type: 'minecraft:heightmap', heightmap: 'WORLD_SURFACE_WG' });
+    }
+    denPlacement.push({ type: 'minecraft:biome' });
+    write(path.join(DATA, MOD, 'worldgen', 'placed_feature', `${e.id}_den.json`), { feature: `${MOD}:${e.id}_den`, placement: denPlacement });
+    write(path.join(DATA, MOD, 'forge', 'biome_modifier', `${e.id}_den.json`), { type: 'forge:add_features', biomes: e.biomes,
+      features: `${MOD}:${e.id}_den`, step: 'underground_structures' });
+  }
 }
 
 require('./guide_text')(lang, ELEMENTS);
