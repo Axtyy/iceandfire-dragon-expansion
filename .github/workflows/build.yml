@@ -56,7 +56,29 @@ jobs:
           if-no-files-found: error
 
       - name: Run the in-game tests
+        id: tests
         run: ./gradlew -Dorg.gradle.java.home="$JAVA_HOME" runGameTestServer --console=plain
+
+      # Puts each failed test and its reason on the run page, where it can be read without downloading the logs.
+      - name: List the failed tests
+        if: failure() && steps.tests.outcome == 'failure'
+        run: |
+          log=run/logs/latest.log
+          if [ ! -f "$log" ]; then
+            echo "::error title=In-game tests::The test server wrote no log. See the test-logs artifact."
+            exit 0
+          fi
+          found=0
+          while IFS= read -r line; do
+            found=1
+            msg="${line#*LogTestReporter]: }"
+            msg="${msg%$'\r'}"
+            msg="${msg//'%'/%25}"
+            echo "::error title=In-game test failed::$msg"
+          done < <(grep -a 'LogTestReporter\]: .* failed!' "$log" || true)
+          if [ "$found" = 0 ]; then
+            echo "::error title=In-game tests::No test reported a failure, so the server probably crashed or timed out. See the test-logs artifact."
+          fi
 
       - name: Upload the test logs
         if: failure()

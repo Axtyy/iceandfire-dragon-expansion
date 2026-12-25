@@ -473,7 +473,12 @@ public class ExpansionGameTests {
         helper.assertTrue(level.getBlockState(floor.above()).is(com.github.alexthe666.iceandfire.block.IafBlockRegistry.DREAD_PORTAL.get()), "no portal block");
 
         net.minecraft.server.level.ServerPlayer player = net.minecraftforge.common.util.FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "DreadTester"));
-        player.setPos(floor.getX() + 0.5, floor.getY() + 1, floor.getZ() + 0.5);
+        // Walk into the portal from three blocks away, as a player would: that has to be enough to travel.
+        player.setPos(floor.getX() + 3.5, floor.getY() + 1, floor.getZ() + 0.5);
+        helper.assertFalse(com.iafexpansion.dread.DreadLands.touchesPortal(player), "the portal takes players who are not touching it");
+        player.move(net.minecraft.world.entity.MoverType.SELF, new Vec3(-3.0, 0.0, 0.0));
+        IafExpansion.LOGGER.info("[gametest] walked toward the portal at x {}, stopped at x {}", floor.getX() + 0.5, player.getX());
+        helper.assertTrue(com.iafexpansion.dread.DreadLands.touchesPortal(player), "walking into the portal does not count as entering it (stopped at x " + player.getX() + ")");
         // (The final cross-dimension teleport is vanilla code and needs a real network connection, so the test checks everything up to it.)
         BlockPos arrival = com.iafexpansion.dread.DreadLands.prepareArrival(player);
         var data = com.iafexpansion.dread.DreadData.get(level.getServer());
@@ -515,6 +520,14 @@ public class ExpansionGameTests {
         helper.assertTrue(home.level() == level, "would not return to the original dimension");
         helper.assertTrue(home.pos().closerThan(floor, 6), "would return too far from the portal: " + home.pos().toShortString());
         helper.assertFalse(level.getBlockState(home.pos()).is(com.github.alexthe666.iceandfire.block.IafBlockRegistry.DREAD_PORTAL.get()), "would return inside the portal");
+        player.setPos(home.pos().getX() + 0.5, home.pos().getY(), home.pos().getZ() + 0.5);
+        helper.assertFalse(com.iafexpansion.dread.DreadLands.touchesPortal(player), "would return touching the portal and be sent straight back");
+        // The arrival spot must not touch the return portal either.
+        player.setPos(arrival.getX() + 0.5, arrival.getY(), arrival.getZ() + 0.5);
+        AABB arrived = player.getBoundingBox().inflate(0.1, 0.0, 0.1);
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(arrived.minX, arrived.minY, arrived.minZ), BlockPos.containing(arrived.maxX, arrived.maxY, arrived.maxZ))) {
+            helper.assertFalse(dread.getBlockState(p).is(com.github.alexthe666.iceandfire.block.IafBlockRegistry.DREAD_PORTAL.get()), "would arrive touching the return portal");
+        }
 
         helper.succeed();
     }

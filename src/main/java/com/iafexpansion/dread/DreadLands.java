@@ -86,10 +86,18 @@ public final class DreadLands {
         return true;
     }
 
-    private static boolean inPortal(Player player) {
-        BlockState feet = player.level().getBlockState(player.blockPosition());
-        BlockState head = player.level().getBlockState(player.blockPosition().above());
-        return feet.is(IafBlockRegistry.DREAD_PORTAL.get()) || head.is(IafBlockRegistry.DREAD_PORTAL.get());
+    /**
+     * True when the player is in a Dread Portal or pressed against its side. Ice and Fire's portal block is solid
+     * (it never got a walk-through shape), so a player walking into it stops at its face and is never inside it.
+     */
+    public static boolean touchesPortal(Player player) {
+        AABB reach = player.getBoundingBox().inflate(0.1, 0.0, 0.1);
+        for (BlockPos p : BlockPos.betweenClosed(BlockPos.containing(reach.minX, reach.minY, reach.minZ), BlockPos.containing(reach.maxX, reach.maxY, reach.maxZ))) {
+            if (player.level().getBlockState(p).is(IafBlockRegistry.DREAD_PORTAL.get())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     // ---------------------------------------------------------------------------------------------- travel
@@ -209,7 +217,7 @@ public final class DreadLands {
             return;
         }
         Level level = player.level();
-        if (inPortal(player) && player.getVehicle() == null && level.getGameTime() >= player.getPersistentData().getLong(COOLDOWN)) {
+        if (player.getVehicle() == null && level.getGameTime() >= player.getPersistentData().getLong(COOLDOWN) && touchesPortal(player)) {
             if (isDread(level)) {
                 leave(player);
             } else {
